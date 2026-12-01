@@ -1,58 +1,71 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# AYE Bouquet & Gift Pati
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Aplikasi web katalog publik dan sistem manajemen toko buket (pesanan, stok bahan baku, produk, kategori, diskon & promo, pengumuman toko, keuangan kas, kelola user, serta rekomendasi AI budget) untuk **AYE Bouquet & Gift — Wedarijaksa, Pati**.
 
-## About Laravel
+## Prasyarat
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+* PHP `^8.3` (ekstensi `pdo_sqlite`, `mbstring`, `openssl`, `fileinfo`)
+* Composer
+* Laravel Herd / Laragon / PHP built-in server (`php artisan serve`)
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Cara Menjalankan Proyek Setelah `git clone`
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+1. **Masuk ke folder proyek & install dependensi PHP:**
+   ```bash
+   cd aye-bouquet
+   composer install
+   ```
 
-## Learning Laravel
+2. **Buat file konfigurasi `.env` & generate application key:**
+   ```bash
+   # Windows (Command Prompt)
+   copy .env.example .env
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+   # macOS / Linux / Git Bash
+   cp .env.example .env
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+   php artisan key:generate
+   ```
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+3. **Buat file database SQLite kosong:**
+   ```bash
+   # Windows (Command Prompt)
+   type nul > database\database.sqlite
 
-## Agentic Development
+   # Windows (PowerShell)
+   New-Item -ItemType File -Path database/database.sqlite -Force
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+   # macOS / Linux / Git Bash
+   touch database/database.sqlite
+   ```
 
-```bash
-composer require laravel/boost --dev
+4. **Jalankan migrasi & seeder data awal (kategori, produk contoh, akun login):**
+   ```bash
+   php artisan migrate --seed
+   ```
 
-php artisan boost:install
-```
+5. **Hubungkan folder `storage` ke `public` agar foto produk tampil:**
+   ```bash
+   php artisan storage:link
+   ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+6. **Jalankan aplikasi:**
+   * Jika memakai **Laravel Herd**: taruh folder `aye-bouquet` di folder `Herd`, lalu buka `http://aye-bouquet.test`.
+   * Jika tanpa Herd: jalankan `php artisan serve`, lalu buka `http://127.0.0.1:8000`.
 
-## Contributing
+## Akun Login Bawaan (`/login`)
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Setelah menjalankan `php artisan migrate --seed`, Anda dapat login untuk menguji seluruh fitur admin:
 
-## Code of Conduct
+| Peran | Username | Email | Password |
+|---|---|---|---|
+| **Owner** | `yosy` | `owner@ayebouquet.com` | `password` |
+| **Karyawan** | `siti` | `siti@ayebouquet.com` | `password` |
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+## Catatan Tambahan
 
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+* **Fitur AI (Rekomendasi Budget & Deskripsi Produk)**: Untuk memakai API Groq secara live, isi `GROQ_API_KEY=` di file `.env` (minta kunci API dari owner secara terpisah, jangan di-commit ke GitHub). Jika kosong, fitur tetap berjalan dengan fallback.
+* **Menjalankan Automated Test**:
+  ```bash
+  php artisan test
+  ```
