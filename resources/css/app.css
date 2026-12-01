@@ -1,0 +1,33 @@
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+
+@theme {
+    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+        'Segoe UI Symbol', 'Noto Color Emoji';
+}
+
+/* ========================================================
+   UNIVERSAL ZERO-I-BEAM CURSOR & SELECTION LOCK
+   ======================================================== */
+*, *::before, *::after {
+  cursor: default;
+  user-select: none !important;
+  -webkit-user-select: none !important;
+  -moz-user-select: none !important;
+  -ms-user-select: none !important;
+  -webkit-user-drag: none !important;
+}
+
+a, a *, button, button *, select, [onclick], [onclick] *, .cursor-pointer, .cursor-pointer *, .btn-action, input[type="submit"], input[type="button"], input[type="checkbox"], input[type="radio"], input[type="file"], label, label *, summary, summary * {
+  cursor: pointer !important;
+}
+
+input[type="text"], input[type="email"], input[type="password"], input[type="number"], input[type="search"], input[type="tel"], input[type="url"], input[type="date"], textarea, [contenteditable="true"] {
+  cursor: text !important;
+  user-select: text !important;
+  -webkit-user-select: text !important;
+  -moz-user-select: text !important;
+  -ms-user-select: text !important;
+}
