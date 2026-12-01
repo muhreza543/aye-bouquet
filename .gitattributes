@@ -1,6 +1,7 @@
 * text=auto eol=lf
 
-*.blade.php diff=html linguist-language=PHP
+*.blade.php diff=html linguist-detectable=false
+resources/views/** linguist-detectable=false
 *.css diff=css
 *.html diff=html
 *.md diff=markdown
