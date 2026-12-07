@@ -172,8 +172,12 @@
           <option value="out" {{ $type === 'out' ? 'selected' : '' }}>Kas Keluar (-)</option>
         </select>
 
-        <input type="date" name="start_date" value="{{ $startDate }}" onchange="this.form.submit()" class="px-3 py-2 rounded-full bg-surface-cream border border-border-delicate text-xs text-espresso-deep"/>
-        <input type="date" name="end_date" value="{{ $endDate }}" onchange="this.form.submit()" class="px-3 py-2 rounded-full bg-surface-cream border border-border-delicate text-xs text-espresso-deep"/>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <label for="financeStartDate" class="text-[11px] font-semibold text-sand-neutral pl-1">Dari:</label>
+          <input id="financeStartDate" type="date" name="start_date" value="{{ $startDate }}" title="Tanggal Mulai" onchange="this.form.submit()" class="px-3 py-2 rounded-full bg-surface-cream border border-border-delicate text-xs text-espresso-deep"/>
+          <label for="financeEndDate" class="text-[11px] font-semibold text-sand-neutral px-0.5">s/d</label>
+          <input id="financeEndDate" type="date" name="end_date" value="{{ $endDate }}" title="Tanggal Akhir" onchange="this.form.submit()" class="px-3 py-2 rounded-full bg-surface-cream border border-border-delicate text-xs text-espresso-deep"/>
+        </div>
 
         @if($channel || $type || $startDate || $endDate)
           <a href="{{ route('admin.finance.index') }}" class="px-3 py-2 rounded-full bg-surface-cream text-xs text-sand-neutral">Reset</a>

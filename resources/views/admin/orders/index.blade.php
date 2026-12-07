@@ -428,18 +428,17 @@
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label class="block text-xs font-semibold text-espresso-deep mb-1">Jam Pengambilan (WIB)</label>
+                <label class="block text-xs font-semibold text-espresso-deep mb-1">Jam Pengambilan (WIB) *</label>
                 <input type="hidden" name="pickup_time" id="createPickupTime" value=""/>
                 <div class="flex items-center justify-between gap-2 px-2 py-1.5 rounded-xl bg-white border border-border-delicate focus-within:ring-2 focus-within:ring-rose-accent min-h-[38px]">
                   <div class="flex items-center gap-1.5 flex-1 min-w-0">
-                    <select id="createPickupHour" onchange="onPickupHourChange('create')" class="w-full px-2 py-1 rounded-lg bg-transparent text-xs text-espresso-deep font-semibold focus:outline-none cursor-pointer">
-                      <option value="">Fleksibel</option>
+                    <select id="createPickupHour" onchange="onPickupHourChange('create')" class="w-16 px-2 py-1 rounded-lg bg-surface-cream text-xs text-espresso-deep font-semibold focus:outline-none cursor-pointer">
                     </select>
-                    <span id="createPickupSep" class="hidden text-xs font-bold text-sand-neutral select-none">:</span>
-                    <select id="createPickupMinute" onchange="syncPickupHiddenValue('create')" class="hidden w-16 px-2 py-1 rounded-lg bg-surface-cream text-xs text-espresso-deep font-semibold focus:outline-none cursor-pointer">
+                    <span id="createPickupSep" class="text-xs font-bold text-sand-neutral select-none">:</span>
+                    <select id="createPickupMinute" onchange="syncPickupHiddenValue('create')" class="w-16 px-2 py-1 rounded-lg bg-surface-cream text-xs text-espresso-deep font-semibold focus:outline-none cursor-pointer">
                     </select>
                   </div>
-                  <span id="createPickupZone" class="hidden px-2 py-0.5 rounded-md bg-blush-soft text-[10px] font-bold text-primary shrink-0 select-none">WIB</span>
+                  <span id="createPickupZone" class="px-2 py-0.5 rounded-md bg-blush-soft text-[10px] font-bold text-primary shrink-0 select-none">WIB</span>
                 </div>
               </div>
               <div>
@@ -733,7 +732,7 @@
 
   function getNowWibParts() {
     const now = new Date();
-    const parts = new Intl.DateTimeFormat('en-CA', {
+    const fmt = new Intl.DateTimeFormat('en-CA', {
       timeZone: 'Asia/Jakarta',
       year: 'numeric',
       month: '2-digit',
@@ -741,14 +740,21 @@
       hour: '2-digit',
       minute: '2-digit',
       hour12: false
-    }).formatToParts(now);
+    });
+    const parts = fmt.formatToParts(now);
 
     const map = {};
     parts.forEach(p => { map[p.type] = p.value; });
+
+    const tomorrowParts = fmt.formatToParts(new Date(now.getTime() + 86400000));
+    const tMap = {};
+    tomorrowParts.forEach(p => { tMap[p.type] = p.value; });
+
     const hourNum = Number(map.hour) === 24 ? 0 : Number(map.hour);
     const minuteNum = Number(map.minute);
     return {
       dateStr: `${map.year}-${map.month}-${map.day}`,
+      tomorrowStr: `${tMap.year}-${tMap.month}-${tMap.day}`,
       hour: hourNum,
       minute: minuteNum,
       timeLabel: `${String(hourNum).padStart(2, '0')}:${String(minuteNum).padStart(2, '0')}`
@@ -856,24 +862,37 @@
     if (!dateInput || !hourSelect) return;
 
     const wib = getNowWibParts();
-    const selectedDate = dateInput.value || wib.dateStr;
-    const isToday = selectedDate === wib.dateStr;
-    const isPastDate = selectedDate < wib.dateStr;
+    let selectedDate = dateInput.value || wib.dateStr;
+    let isToday = selectedDate === wib.dateStr;
+    let isPastDate = selectedDate < wib.dateStr;
+
+    let minHour = 5;
+    if (isToday) {
+      minHour = wib.minute >= 59 ? wib.hour + 1 : Math.max(5, wib.hour);
+      if (prefix === 'create' && minHour > 23) {
+        dateInput.min = wib.tomorrowStr;
+        dateInput.value = wib.tomorrowStr;
+        selectedDate = wib.tomorrowStr;
+        isToday = false;
+        isPastDate = false;
+        minHour = 5;
+      }
+    }
 
     const currentHidden = document.getElementById(`${prefix}PickupTime`)?.value || '';
     const parsed = parseSavedTime(preserveValue !== null ? preserveValue : currentHidden);
     const savedForEdit = preserveValue !== null ? parseSavedTime(preserveValue) : null;
 
-    let minHour = 5;
-    if (isToday) {
-      minHour = wib.minute >= 59 ? wib.hour + 1 : Math.max(5, wib.hour);
-    }
-
     hourSelect.innerHTML = '';
-    const defaultOpt = document.createElement('option');
-    defaultOpt.value = '';
-    defaultOpt.textContent = 'Fleksibel';
-    hourSelect.appendChild(defaultOpt);
+
+    // Hanya tampilkan opsi Fleksibel saat mengedit pesanan lama yang memang tersimpan tanpa jam
+    const allowLegacyFlexible = prefix === 'modal' && preserveValue === '';
+    if (allowLegacyFlexible) {
+      const defaultOpt = document.createElement('option');
+      defaultOpt.value = '';
+      defaultOpt.textContent = 'Fleksibel';
+      hourSelect.appendChild(defaultOpt);
+    }
 
     let matchedHour = false;
 
@@ -891,6 +910,10 @@
         matchedHour = true;
       }
       hourSelect.appendChild(opt);
+    }
+
+    if (!matchedHour && !allowLegacyFlexible && hourSelect.options.length > 0) {
+      hourSelect.options[0].selected = true;
     }
 
     populatePickupMinutes(prefix, matchedHour && parsed ? parsed.mm : null);

@@ -60,7 +60,7 @@ class OrderController extends Controller
             'customer_address' => 'nullable|string',
             'delivery_method' => 'required|in:pickup,delivery',
             'pickup_or_delivery_date' => 'required|date',
-            'pickup_time' => 'nullable|string|max:20',
+            'pickup_time' => 'required|string|max:20',
             'greeting_card' => 'nullable|string',
             'notes' => 'nullable|string',
             'status' => 'required|in:menunggu_pembayaran,diproses,siap_diambil,selesai,dibatalkan',
