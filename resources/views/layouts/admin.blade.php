@@ -157,6 +157,7 @@
     input[type="tel"], 
     input[type="url"], 
     input[type="date"], 
+    input[type="time"], 
     textarea, 
     [contenteditable="true"] {
       cursor: text !important;

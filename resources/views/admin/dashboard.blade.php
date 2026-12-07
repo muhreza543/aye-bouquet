@@ -371,7 +371,7 @@
                 </td>
                 <td class="py-3 px-3">
                   <p class="font-medium text-espresso-deep">{{ \Carbon\Carbon::parse($order->pickup_or_delivery_date)->translatedFormat('d M Y') }}</p>
-                  <p class="text-[11px] text-sand-neutral">{{ $order->pickup_time ? (str_contains(strtoupper($order->pickup_time), 'WIB') ? $order->pickup_time : $order->pickup_time . ' WIB') : 'Fleksibel' }}</p>
+                  <p class="text-[11px] text-sand-neutral">{{ ($order->pickup_time && strtolower(trim($order->pickup_time)) !== 'fleksibel') ? (str_contains(strtoupper($order->pickup_time), 'WIB') ? $order->pickup_time : $order->pickup_time . ' WIB') : 'Fleksibel' }}</p>
                 </td>
                 <td class="py-3 px-3">
                   @php

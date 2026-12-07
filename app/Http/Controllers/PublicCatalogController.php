@@ -98,7 +98,21 @@ class PublicCatalogController extends Controller
         }
 
         $momentsParam = $request->query('momen', ['wisuda']);
-        $selectedCategory = $request->query('kategori', 'semua');
+        $categoryParam = $request->query('kategori', 'semua');
+
+        if (is_string($categoryParam)) {
+            $selectedCategories = array_values(array_filter(array_map('trim', explode(',', $categoryParam))));
+        } elseif (is_array($categoryParam)) {
+            $selectedCategories = array_values(array_filter(array_map('trim', $categoryParam)));
+        } else {
+            $selectedCategories = ['semua'];
+        }
+
+        if (empty($selectedCategories)) {
+            $selectedCategories = ['semua'];
+        }
+
+        $selectedCategory = implode(',', $selectedCategories);
 
         if (is_string($momentsParam)) {
             $selectedMoments = array_filter(array_map('trim', explode(',', $momentsParam)));
@@ -114,6 +128,20 @@ class PublicCatalogController extends Controller
 
         $upsellProducts = collect();
 
+        $applyCategoryFilter = function ($builder) use ($selectedCategories) {
+            if (!in_array('semua', $selectedCategories) && count($selectedCategories) > 0) {
+                $numericIds = array_values(array_filter($selectedCategories, 'is_numeric'));
+                $builder->whereHas('category', function ($q) use ($selectedCategories, $numericIds) {
+                    $q->where(function ($sub) use ($selectedCategories, $numericIds) {
+                        $sub->whereIn('slug', $selectedCategories);
+                        if (!empty($numericIds)) {
+                            $sub->orWhereIn('id', $numericIds);
+                        }
+                    });
+                });
+            }
+        };
+
         if ($hasApplied || $request->wantsJson()) {
             $query = Product::where('status', '!=', 'habis')->with('category');
 
@@ -121,11 +149,7 @@ class PublicCatalogController extends Controller
                 $query->where('price', '<=', $budget);
             }
 
-            if ($selectedCategory && $selectedCategory !== 'semua') {
-                $query->whereHas('category', function ($q) use ($selectedCategory) {
-                    $q->where('slug', $selectedCategory)->orWhere('id', $selectedCategory);
-                });
-            }
+            $applyCategoryFilter($query);
 
             if (!in_array('semua', $selectedMoments) && count($selectedMoments) > 0) {
                 $query->where(function ($q) use ($selectedMoments) {
@@ -149,11 +173,7 @@ class PublicCatalogController extends Controller
                     ->where('price', '<=', (int) ($budget * 1.25))
                     ->with('category');
 
-                if ($selectedCategory && $selectedCategory !== 'semua') {
-                    $upsellQuery->whereHas('category', function ($q) use ($selectedCategory) {
-                        $q->where('slug', $selectedCategory)->orWhere('id', $selectedCategory);
-                    });
-                }
+                $applyCategoryFilter($upsellQuery);
 
                 $upsellProducts = $upsellQuery->orderBy('price', 'asc')->take(4)->get();
             }
@@ -164,11 +184,7 @@ class PublicCatalogController extends Controller
                     ->with('category')
                     ->where('price', '<=', $budget * 1.3);
 
-                if ($selectedCategory && $selectedCategory !== 'semua') {
-                    $fallbackQuery->whereHas('category', function ($q) use ($selectedCategory) {
-                        $q->where('slug', $selectedCategory)->orWhere('id', $selectedCategory);
-                    });
-                }
+                $applyCategoryFilter($fallbackQuery);
 
                 $recommendations = $fallbackQuery->orderBy('price', 'asc')->take(8)->get();
             }
@@ -185,7 +201,7 @@ class PublicCatalogController extends Controller
             $aiAdvice = app(\App\Services\GroqService::class)->generateConsultationAdvice(
                 $budget,
                 $moment,
-                $selectedCategory !== 'semua' ? $selectedCategory : null,
+                !in_array('semua', $selectedCategories) ? implode(', ', $selectedCategories) : null,
                 $matchedNames
             );
         }
@@ -194,6 +210,7 @@ class PublicCatalogController extends Controller
             return response()->json([
                 'budget' => $budget,
                 'category' => $selectedCategory,
+                'categories' => $selectedCategories,
                 'moments' => $selectedMoments,
                 'count' => $recommendations->count(),
                 'products' => $recommendations,
@@ -202,7 +219,7 @@ class PublicCatalogController extends Controller
             ]);
         }
 
-        return view('public.rekomendasi-ai', compact('recommendations', 'upsellProducts', 'budget', 'minPrice', 'maxPrice', 'selectedMoments', 'moment', 'categories', 'selectedCategory', 'hasApplied', 'aiAdvice'));
+        return view('public.rekomendasi-ai', compact('recommendations', 'upsellProducts', 'budget', 'minPrice', 'maxPrice', 'selectedMoments', 'moment', 'categories', 'selectedCategory', 'selectedCategories', 'hasApplied', 'aiAdvice'));
     }
 
     public function promos()

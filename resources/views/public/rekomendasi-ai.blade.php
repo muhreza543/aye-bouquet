@@ -93,26 +93,36 @@
         </div>
 
         <!-- 2. Kategori Produk Buket -->
+        @php
+          $selectedCatsList = isset($selectedCategories)
+            ? array_values((array)$selectedCategories)
+            : array_values(array_filter(array_map('trim', explode(',', (string)($selectedCategory ?? 'semua')))));
+          if (empty($selectedCatsList)) {
+            $selectedCatsList = ['semua'];
+          }
+          $isAllCatSelected = in_array('semua', $selectedCatsList);
+        @endphp
         <div class="flex flex-col gap-2">
-          <label class="text-xs font-bold text-espresso-deep uppercase tracking-wider flex items-center gap-1.5">
-            <span class="material-symbols-outlined text-primary text-[17px] shrink-0">category</span>
-            <span>Pilih Kategori Buket:</span>
-          </label>
-          <div class="flex flex-wrap gap-2">
-            <label class="cursor-pointer">
-              <input type="radio" name="kategori" value="semua" {{ ($selectedCategory ?? 'semua') === 'semua' ? 'checked' : '' }} class="hidden peer"/>
-              <span class="inline-flex items-center px-4 py-1.5 rounded-full text-xs font-semibold border transition-all peer-checked:bg-primary peer-checked:text-white peer-checked:border-primary peer-checked:shadow-xs bg-surface-cream text-espresso-deep border-border-delicate hover:bg-blush-soft">
-                Semua Kategori
-              </span>
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-bold text-espresso-deep uppercase tracking-wider flex items-center gap-1.5">
+              <span class="material-symbols-outlined text-primary text-[17px] shrink-0">category</span>
+              <span>Pilih Kategori Buket (Bisa Pilih Lebih Dari 1):</span>
             </label>
+            <span class="text-[11px] text-primary font-bold">Multi-Select Aktif</span>
+          </div>
+          <input type="hidden" name="kategori" id="categoryInput" value="{{ implode(',', $selectedCatsList) }}">
+          <div class="flex flex-wrap gap-2" id="categoryChipsContainer">
+            <button type="button" onclick="toggleCategory('semua')" class="category-chip px-4 py-1.5 rounded-full text-xs font-semibold border transition-all {{ $isAllCatSelected ? 'bg-primary text-white border-primary shadow-xs' : 'bg-surface-cream text-espresso-deep border-border-delicate hover:bg-blush-soft' }}" data-key="semua">
+              Semua Kategori
+            </button>
             @if(isset($categories))
               @foreach($categories as $c)
-                <label class="cursor-pointer">
-                  <input type="radio" name="kategori" value="{{ $c->slug }}" {{ ($selectedCategory ?? '') === $c->slug ? 'checked' : '' }} class="hidden peer"/>
-                  <span class="inline-flex items-center px-4 py-1.5 rounded-full text-xs font-semibold border transition-all peer-checked:bg-primary peer-checked:text-white peer-checked:border-primary peer-checked:shadow-xs bg-surface-cream text-espresso-deep border-border-delicate hover:bg-blush-soft">
-                    {{ $c->name }}
-                  </span>
-                </label>
+                @php
+                  $isCatSelected = in_array($c->slug, $selectedCatsList) || in_array((string)$c->id, $selectedCatsList);
+                @endphp
+                <button type="button" onclick="toggleCategory('{{ $c->slug }}')" class="category-chip px-4 py-1.5 rounded-full text-xs font-semibold border transition-all {{ $isCatSelected ? 'bg-primary text-white border-primary shadow-xs' : 'bg-surface-cream text-espresso-deep border-border-delicate hover:bg-blush-soft' }}" data-key="{{ $c->slug }}">
+                  {{ $c->name }}
+                </button>
               @endforeach
             @endif
           </div>
@@ -453,6 +463,9 @@
 
 @section('scripts')
 <script>
+  let activeCategories = {!! json_encode(array_values($selectedCatsList ?? ['semua'])) !!};
+  if (!activeCategories || activeCategories.length === 0) activeCategories = ['semua'];
+
   let activeMoments = {!! json_encode(array_values((array)$selectedMoments)) !!};
   if (!activeMoments || activeMoments.length === 0) activeMoments = ['wisuda'];
 
@@ -490,6 +503,35 @@
     slider.value = val;
     document.getElementById('budgetHiddenInput').value = val;
     document.getElementById('budgetInputDisplay').value = Number(val).toLocaleString('id-ID');
+  }
+
+  function toggleCategory(key) {
+    if (key === 'semua') {
+      activeCategories = ['semua'];
+    } else {
+      activeCategories = activeCategories.filter(k => k !== 'semua');
+      const idx = activeCategories.indexOf(key);
+      if (idx > -1) {
+        activeCategories.splice(idx, 1);
+      } else {
+        activeCategories.push(key);
+      }
+      if (activeCategories.length === 0) {
+        activeCategories = ['semua'];
+      }
+    }
+
+    document.getElementById('categoryInput').value = activeCategories.join(',');
+
+    document.querySelectorAll('.category-chip').forEach(btn => {
+      const chipKey = btn.getAttribute('data-key');
+      const isSelected = activeCategories.includes(chipKey);
+      if (isSelected) {
+        btn.className = 'category-chip px-4 py-1.5 rounded-full text-xs font-semibold border transition-all bg-primary text-white border-primary shadow-xs';
+      } else {
+        btn.className = 'category-chip px-4 py-1.5 rounded-full text-xs font-semibold border transition-all bg-surface-cream text-espresso-deep border-border-delicate hover:bg-blush-soft';
+      }
+    });
   }
 
   function toggleMoment(key) {

@@ -83,7 +83,7 @@
       <div class="text-right">
         <span class="uppercase tracking-wider font-bold text-[#8C7A70] text-[10px]">Jadwal Penyerahan:</span>
         <p class="font-bold text-sm text-[#4A3E39] mt-0.5">{{ \Carbon\Carbon::parse($order->pickup_or_delivery_date)->translatedFormat('l, d F Y') }}</p>
-        <p class="text-[#8C7A70]">Jam: {{ $order->pickup_time ? $order->pickup_time . ' WIB' : 'Fleksibel' }}</p>
+        <p class="text-[#8C7A70]">Jam: {{ ($order->pickup_time && strtolower(trim($order->pickup_time)) !== 'fleksibel') ? (str_contains(strtoupper($order->pickup_time), 'WIB') ? $order->pickup_time : $order->pickup_time . ' WIB') : 'Fleksibel' }}</p>
         <p class="font-medium text-[#4d644c] mt-1">Ambil Langsung di Toko (Pati)</p>
       </div>
     </div>

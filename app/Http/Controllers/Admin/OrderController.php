@@ -60,7 +60,7 @@ class OrderController extends Controller
             'customer_address' => 'nullable|string',
             'delivery_method' => 'required|in:pickup,delivery',
             'pickup_or_delivery_date' => 'required|date',
-            'pickup_time' => 'required|string|max:20',
+            'pickup_time' => 'nullable|string|max:20',
             'greeting_card' => 'nullable|string',
             'notes' => 'nullable|string',
             'status' => 'required|in:menunggu_pembayaran,diproses,siap_diambil,selesai,dibatalkan',
@@ -79,10 +79,16 @@ class OrderController extends Controller
             'items.*.variation_notes' => 'nullable|string',
         ]);
 
+        // Normalize optional pickup_time: default to 'fleksibel' when left empty
+        $pickupTime = trim((string) ($validated['pickup_time'] ?? ''));
+        if ($pickupTime === '') {
+            $pickupTime = 'fleksibel';
+        }
+
         // Realtime pickup time guard: for today's orders, disallow past or current times (hour & minute)
         $pickupDate = Carbon::parse($validated['pickup_or_delivery_date'], 'Asia/Jakarta')->toDateString();
-        if (!empty($validated['pickup_time']) && $pickupDate === $todayWib) {
-            if (preg_match('/^(\d{1,2}):(\d{2})/', trim($validated['pickup_time']), $matches)) {
+        if ($pickupTime !== 'fleksibel' && $pickupDate === $todayWib) {
+            if (preg_match('/^(\d{1,2}):(\d{2})/', $pickupTime, $matches)) {
                 $selectedTime = Carbon::createFromFormat(
                     'Y-m-d H:i',
                     sprintf('%s %02d:%02d', $pickupDate, (int) $matches[1], (int) $matches[2]),
@@ -122,7 +128,7 @@ class OrderController extends Controller
             'delivery_method' => $validated['delivery_method'],
             'order_date' => $nowWib->toDateString(),
             'pickup_or_delivery_date' => $validated['pickup_or_delivery_date'],
-            'pickup_time' => $validated['pickup_time'] ?? null,
+            'pickup_time' => $pickupTime,
             'greeting_card' => $validated['greeting_card'] ?? null,
             'notes' => $validated['notes'] ?? null,
             'status' => $validated['status'],
@@ -202,6 +208,11 @@ class OrderController extends Controller
 
         if (isset($validated['payment_method']) && !in_array($validated['payment_method'], ['transfer_bank', 'bca'])) {
             $validated['bank_name'] = null;
+        }
+
+        if (array_key_exists('pickup_time', $validated)) {
+            $pickupTime = trim((string) ($validated['pickup_time'] ?? ''));
+            $validated['pickup_time'] = $pickupTime !== '' ? $pickupTime : 'fleksibel';
         }
 
         $prevPaymentStatus = $order->payment_status;
