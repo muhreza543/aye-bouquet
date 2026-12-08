@@ -515,7 +515,6 @@
   <section id="panduan-pemesanan" class="w-full bg-surface-ivory border-y border-border-delicate py-6 sm:py-8">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12">
       <div class="text-center max-w-xl mx-auto mb-6">
-        <span class="text-xs uppercase tracking-wider text-primary font-bold">Langkah Mudah</span>
         <h2 class="font-serif text-2xl sm:text-3xl font-bold text-espresso-deep mt-1">Panduan Pemesanan Buket</h2>
         <p class="text-xs text-sand-neutral mt-1">Pemesanan di AYE Bouquet & Gift sangat mudah, personal, dan tanpa transaksi rumit.</p>
       </div>
@@ -741,7 +740,7 @@
               <span class="material-symbols-outlined text-[16px] text-secondary">storefront</span>
               <span>Layanan Penyerahan:</span>
             </span>
-            <span class="font-bold text-espresso-deep">Ambil Langsung di Toko</span>
+            <span class="font-bold text-espresso-deep">Pick-Up Langsung di Toko</span>
           </div>
         </div>
 
@@ -809,6 +808,17 @@
             </summary>
             <p class="text-sand-neutral mt-2 leading-relaxed text-[11px] sm:text-xs">
               Seluruh pesanan buket diambil langsung di toko kami di Ds. Sukoharjo Ngulaan, Wedarijaksa, Pati, sehingga Anda dapat langsung mengecek dan menerima buket dengan aman dan rapi.
+            </p>
+          </details>
+
+          <!-- Q5 (Metode Pembayaran & DP) -->
+          <details class="group p-3 sm:p-3.5 rounded-xl bg-surface-cream/50 border border-border-delicate/80 open:bg-surface-cream transition-all">
+            <summary class="font-bold text-espresso-deep text-xs sm:text-sm cursor-pointer flex items-center justify-between list-none">
+              <span>Bagaimana sistem pembayaran dan DP pemesanan?</span>
+              <span class="material-symbols-outlined text-[18px] text-sand-neutral group-open:rotate-180 transition-transform">expand_more</span>
+            </summary>
+            <p class="text-sand-neutral mt-2 leading-relaxed text-[11px] sm:text-xs">
+              Pemesanan buket custom memerlukan DP minimal 50% sebagai tanda jadi pengerjaan, dan pelunasan dapat dilakukan melalui transfer bank, QRIS, maupun tunai saat buket diambil di toko.
             </p>
           </details>
         </div>

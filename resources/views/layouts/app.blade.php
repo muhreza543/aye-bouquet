@@ -368,9 +368,10 @@
   <!-- Footer -->
   <footer id="kontak-lokasi" class="w-full bg-surface-ivory border-t border-border-delicate pt-12 pb-10 mt-12">
     <div class="max-w-7xl mx-auto px-6 lg:px-12">
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-10">
-        <!-- Toko Brand Info -->
-        <div class="flex flex-col gap-3">
+      <!-- Pastikan induk menggunakan lg:grid-cols-12 (4 + 2 + 3 + 3 = 12 kolom sejajar) -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-8 mb-10">
+        <!-- Kolom 1: Toko Brand Info (4/12) -->
+        <div class="flex flex-col gap-3 lg:col-span-4">
           <div class="flex items-center gap-3">
             <img src="{{ asset('images/logo.jpg') }}" alt="Logo AYE Bouquet" class="w-11 h-11 rounded-full object-contain p-0.5 bg-white shadow-sm ring-1 ring-border-delicate" onerror="this.onerror=null;this.src='{{ asset('images/logo.jpg') }}';"/>
             <div>
@@ -389,8 +390,8 @@
           </div>
         </div>
 
-        <!-- Quick Links -->
-        <div class="flex flex-col gap-2">
+        <!-- Kolom 2: Eksplorasi Toko (2/12) -->
+        <div class="flex flex-col gap-2 lg:col-span-2 lg:pl-2">
           <h4 class="font-serif text-sm font-bold text-espresso-deep mb-1">Eksplorasi Toko</h4>
           <a href="{{ route('etalase') }}" class="text-xs text-sand-neutral hover:text-espresso-deep transition-colors">Katalog Etalase</a>
           <a href="{{ route('promo.public') }}" class="text-xs text-sand-neutral hover:text-espresso-deep transition-colors">Promo & Diskon</a>
@@ -398,54 +399,42 @@
           <a href="{{ route('etalase') }}#panduan-pemesanan" class="text-xs text-sand-neutral hover:text-espresso-deep transition-colors">Panduan Pesan</a>
         </div>
 
-        <!-- Jam Operasional & Layanan -->
-        <div class="flex flex-col gap-2">
-          <h4 class="font-serif text-sm font-bold text-espresso-deep mb-1">Layanan Pengambilan</h4>
+        <!-- Kolom 3: Layanan Pengambilan (3/12) -->
+        <div class="flex flex-col gap-2.5 lg:col-span-3">
+          <h4 class="font-serif text-sm font-bold text-espresso-deep mb-0.5">Layanan Pengambilan</h4>
           <div class="flex items-start gap-2 text-xs text-sand-neutral">
-            <span class="material-symbols-outlined text-[16px] text-sage-deep mt-0.5">schedule</span>
+            <span class="material-symbols-outlined text-sage-accent text-[16px] mt-0.5">schedule</span>
             <div>
-              <p class="font-semibold text-espresso-deep">Jam Operasional (WIB):</p>
-              @if(isset($isStoreHoliday) && $isStoreHoliday)
-                <p class="text-primary font-bold">Sedang Libur Hari Ini</p>
-                <p class="text-[11px] text-sand-neutral">Buka normal: 08:00 - 20:00 WIB</p>
-              @elseif(isset($isOpenHours) && $isOpenHours)
-                <p class="text-secondary font-bold">Buka Sekarang (08:00 - 20:00 WIB)</p>
-                <p class="text-[11px] text-sand-neutral">Buka Setiap Hari di Pati</p>
-              @else
-                <p class="text-amber-700 font-bold">Tutup Sementara</p>
-                <p class="text-[11px] text-sand-neutral">Buka kembali pukul 08:00 WIB</p>
-              @endif
+              <p class="font-semibold text-espresso-deep">Jam Operasional:</p>
+              <p class="leading-relaxed">Buka setiap Hari<br>Jam 08.00 - 20.00 WIB</p>
             </div>
           </div>
           <div class="flex items-start gap-2 text-xs text-sand-neutral">
-            <span class="material-symbols-outlined text-[16px] text-sage-deep mt-0.5">storefront</span>
+            <span class="material-symbols-outlined text-sage-accent text-[16px] mt-0.5">storefront</span>
             <div>
               <p class="font-semibold text-espresso-deep">Pengambilan di Toko:</p>
-              <p>Ambil langsung di toko kami di Ds. Sukoharjo Ngulaan, Wedarijaksa, Pati.</p>
+              <p class="leading-relaxed">Ds. Sukoharjo Ngulaan, Wedarijaksa, Pati.</p>
             </div>
           </div>
         </div>
 
-        <!-- Kontak & Alamat -->
-        <div class="flex flex-col gap-2">
-          <h4 class="font-serif text-sm font-bold text-espresso-deep mb-1">Alamat Toko Resmi</h4>
+        <!-- Kolom 4: Alamat Toko Resmi (3/12) -->
+        <div class="flex flex-col gap-2.5 lg:col-span-3">
+          <h4 class="font-serif text-sm font-bold text-espresso-deep mb-0.5">Alamat Toko Resmi</h4>
           <div class="flex items-start gap-2 text-xs text-sand-neutral">
-            <span class="material-symbols-outlined text-[16px] text-primary mt-0.5">pin_drop</span>
-            <p>
-              <strong>Toko AYE Bouquet & Gift</strong><br/>
-              Ds. Sukoharjo Ngulaan RT 02/03, Kec. Wedarijaksa, Kabupaten Pati, Jawa Tengah 59152
-            </p>
+            <span class="material-symbols-outlined text-primary text-[16px] mt-0.5">location_on</span>
+            <div>
+              <p class="font-semibold text-espresso-deep">Toko AYE Bouquet & Gift</p>
+              <p class="leading-relaxed">Ds. Sukoharjo Ngulaan RT 02/03, Kec. Wedarijaksa, Kabupaten Pati, Jawa Tengah 59152</p>
+            </div>
           </div>
         </div>
       </div>
 
-      <div class="pt-6 border-t border-border-delicate flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-sand-neutral">
-        <p>© {{ date('Y') }} AYE Bouquet & Gift Pati. Crafted with heart & love in Pati, Central Java.</p>
-        <div class="flex items-center gap-3">
-          <span>Warm Pastel Boutique System</span>
-          <span>•</span>
-          <span>Wedarijaksa, Pati</span>
-        </div>
+      <!-- Bottom Copyright -->
+      <div class="border-t border-border-delicate pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-sand-neutral">
+        <p>&copy; {{ date('Y') }} AYE Bouquet & Gift. Hak Cipta Dilindungi.</p>
+        <p>Sukoharjo Ngulaan, Wedarijaksa, Pati, Jawa Tengah</p>
       </div>
     </div>
   </footer>

@@ -34,9 +34,6 @@
         </p>
 
         <div class="flex flex-col sm:flex-row items-center gap-3">
-          <a href="{{ route('etalase') }}" class="px-6 py-2.5 rounded-full bg-primary text-white text-xs font-bold hover:bg-on-primary-container transition-all shadow-sm">
-            Lihat Koleksi Etalase
-          </a>
           <a href="https://wa.me/628988049690?text=Halo%20Admin%20AYE%20Bouquet%20Pati%2C%20apakah%20ada%20promo%20spesial%20saat%20ini%3F" target="_blank" rel="noopener noreferrer" class="px-6 py-2.5 rounded-full bg-whatsapp-green text-white text-xs font-bold hover:bg-whatsapp-dark transition-all flex items-center gap-2 shadow-xs">
             <svg class="w-4 h-4 fill-current shrink-0" viewBox="0 0 24 24">
               <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.711 2.598 2.669-.699c.969.54 1.76.814 2.79.814 3.18 0 5.767-2.587 5.768-5.766.001-3.181-2.585-5.767-5.767-5.767zm0-2c4.28 0 7.768 3.488 7.768 7.768 0 4.28-3.488 7.768-7.768 7.768-1.34 0-2.601-.344-3.702-.951l-4.329 1.134 1.155-4.221c-.689-1.153-1.055-2.483-1.055-3.73 0-4.28 3.488-7.768 7.768-7.768z"></path>
