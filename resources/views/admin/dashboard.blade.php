@@ -275,15 +275,15 @@
                'strike_price' => $product->effective_strike_price ? $product->formatted_strike_price : null,
                'stock' => $product->stock,
                'status' => $product->status,
-               'image' => $product->image ?: asset('images/logo.jpg'),
-               'detail_url' => route('produk.detail', $product->slug),
+               'image' => $product->image_url,
+               'detail_url' => route('etalase', ['cari' => $product->name]) . '#katalog-produk',
                'edit_url' => route('admin.products.edit', $product->id),
                'description' => $product->description ?: 'Rangkaian buket artisanal berkualitas tinggi dari AYE Bouquet & Gift Pati.'
              ]) }})">
           
           <!-- Petite Photo (56px x 56px) with delicate border -->
           <div class="relative w-14 h-14 rounded-xl overflow-hidden border border-border-delicate ring-2 ring-blush-soft shrink-0 bg-surface-cream shadow-xs">
-            <img src="{{ $product->image ?: asset('images/logo.jpg') }}" alt="{{ $product->name }}" class="w-full h-full object-cover group-hover:scale-115 transition-transform duration-500" onerror="this.onerror=null;this.src='{{ asset('images/logo.jpg') }}';"/>
+            <img src="{{ $product->image_url }}" alt="{{ $product->name }}" class="w-full h-full object-cover group-hover:scale-115 transition-transform duration-500" onerror="this.onerror=null;this.src='{{ asset('images/logo.jpg') }}';"/>
           </div>
 
           <!-- Product Details -->
@@ -521,17 +521,17 @@
 </div>
 
 <!-- QUICK VIEW MODAL (Pratinjau Foto Buket Resolusi Tinggi) -->
-<div id="productQuickPreviewModal" class="fixed inset-0 z-50 bg-espresso-deep/60 backdrop-blur-md hidden items-center justify-center p-4 transition-all">
+<div id="productQuickPreviewModal" class="fixed inset-0 z-[80] bg-espresso-deep/60 backdrop-blur-md hidden items-center justify-center p-4 transition-all">
   <div class="bg-surface-elevated rounded-3xl max-w-md w-full overflow-hidden border border-border-delicate shadow-2xl relative transform transition-all scale-95 duration-200" id="previewModalBox">
     
     <!-- Header with Close Button -->
     <div class="relative w-full h-64 bg-surface-cream overflow-hidden">
-      <img id="previewImage" src="" alt="Preview Buket" class="w-full h-full object-cover"/>
-      <div class="absolute inset-0 bg-gradient-to-t from-espresso-deep/70 via-transparent to-black/20"></div>
+      <img id="previewImage" src="{{ asset('images/logo.jpg') }}" alt="Preview Buket" class="w-full h-full object-cover"/>
+      <div class="absolute inset-0 bg-gradient-to-t from-espresso-deep/70 via-transparent to-black/20 pointer-events-none"></div>
 
       <!-- Close Button -->
-      <button type="button" onclick="closeProductQuickPreview()" class="absolute top-3.5 right-3.5 w-8 h-8 rounded-full bg-white/90 backdrop-blur-md text-espresso-deep hover:bg-white flex items-center justify-center shadow-md transition-all">
-        <span class="material-symbols-outlined text-[18px]">close</span>
+      <button type="button" onclick="closeProductQuickPreview()" class="absolute top-3.5 right-3.5 z-20 w-8 h-8 rounded-full bg-white/90 backdrop-blur-md text-espresso-deep hover:bg-white flex items-center justify-center shadow-md transition-all cursor-pointer" aria-label="Tutup pratinjau">
+        <span class="material-symbols-outlined text-[18px] pointer-events-none">close</span>
       </button>
 
       <!-- Badge Tags on Image -->
@@ -664,6 +664,12 @@
 
   document.getElementById('productQuickPreviewModal').addEventListener('click', function(e) {
     if (e.target === this) {
+      closeProductQuickPreview();
+    }
+  });
+
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
       closeProductQuickPreview();
     }
   });

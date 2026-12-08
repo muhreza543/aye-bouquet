@@ -305,7 +305,7 @@
               <div>
                 <label class="block text-xs font-semibold text-espresso-deep mb-1">Pilih Kategori Produk (Opsional)</label>
                 <select name="category_id" id="promoCategoryId" onchange="filterProductsByCategory()" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-border-delicate text-xs text-espresso-deep font-semibold focus:outline-none focus:ring-2 focus:ring-rose-accent">
-                  <option value="">-- Semua Kategori Produk --</option>
+                  <option value="">-- Semua Kategori --</option>
                   @foreach($categories as $cat)
                     <option value="{{ $cat->id }}">{{ $cat->name }}</option>
                   @endforeach
@@ -315,7 +315,7 @@
               <div>
                 <label class="block text-xs font-semibold text-espresso-deep mb-1">Pilih Produk Spesifik (Opsional)</label>
                 <select name="product_id" id="promoProductId" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-border-delicate text-xs text-espresso-deep focus:outline-none focus:ring-2 focus:ring-rose-accent">
-                  <option value="">-- Semua Produk Terkait --</option>
+                  <option value="">-- Semua Produk --</option>
                   @foreach($products as $prod)
                     <option value="{{ $prod->id }}" data-category="{{ $prod->category_id }}">{{ $prod->name }} (Rp {{ number_format($prod->price, 0, ',', '.') }})</option>
                   @endforeach
@@ -346,7 +346,7 @@
                 <label id="amountLabel" class="block text-xs font-semibold text-espresso-deep mb-1">Besaran Diskon (%) *</label>
                 <div class="relative">
                   <span id="amountPrefix" class="hidden absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-sand-neutral">Rp</span>
-                  <input type="number" name="amount" id="promoAmountInput" required min="0" placeholder="Contoh: 15 (artinya diskon 15%)" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-border-delicate text-xs font-bold text-primary focus:outline-none focus:ring-2 focus:ring-rose-accent"/>
+                  <input type="number" name="amount" id="promoAmountInput" required min="0" placeholder="Contoh: 15" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-border-delicate text-xs font-bold text-primary focus:outline-none focus:ring-2 focus:ring-rose-accent"/>
                 </div>
                 <p id="amountHelp" class="text-[10px] text-sand-neutral mt-0.5">Masukkan angka persen (contoh: 15 untuk diskon 15%).</p>
               </div>

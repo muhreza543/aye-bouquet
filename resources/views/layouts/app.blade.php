@@ -150,7 +150,7 @@
     .animate-delay-200 { animation-delay: 300ms; }
     .animate-delay-300 { animation-delay: 450ms; }
 
-    /* Artisanal Smooth Stagger & Scroll-Reveal System (Item Bergeser Satu-Satu Mewah, Lembut & Sinematik) */
+    /* Artisanal Smooth Stagger & Scroll-Reveal System (Halus, Tidak Membuat Layar Kosong saat Lompat Anchor) */
     .scroll-reveal,
     .stagger-item,
     .stagger-container article,
@@ -159,8 +159,8 @@
     .reveal-card,
     .promo-card {
       opacity: 0;
-      transform: translateY(44px);
-      transition: opacity 1.3s cubic-bezier(0.16, 1, 0.3, 1), transform 1.3s cubic-bezier(0.16, 1, 0.3, 1);
+      transform: translateY(22px);
+      transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1), transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
       will-change: opacity, transform;
     }
     .scroll-reveal.is-revealed,
@@ -216,6 +216,46 @@
     }
     .luxe-spring {
       transition: transform 0.48s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.48s cubic-bezier(0.16, 1, 0.3, 1) !important;
+    }
+
+    @keyframes shimmerGold {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+    .shimmer-gold-beam {
+      background: linear-gradient(90deg, #E8B4A0 0%, #D4A373 25%, #FDFBF7 50%, #D4A373 75%, #E8B4A0 100%);
+      background-size: 200% 100%;
+      animation: shimmerGold 5s infinite linear;
+    }
+
+    /* Artisanal Atelier Form System (Konsisten untuk Form Publik & Login) */
+    .atelier-section,
+    form .bg-surface-cream\/50 {
+      background: linear-gradient(145deg, #FCF8F3 0%, #FAF1E7 58%, #FDF3EE 100%) !important;
+      border-color: #E7D9CE !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 2px 10px -4px rgba(74, 62, 57, 0.05);
+    }
+    main form input[type="text"],
+    main form input[type="email"],
+    main form input[type="password"],
+    main form input[type="number"],
+    main form input[type="search"],
+    main form textarea {
+      background-color: #FCF7F0 !important;
+      border-color: #E3D5C9 !important;
+      transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    main form input:not([type="range"]):not([type="checkbox"]):not([type="radio"]):hover,
+    main form textarea:hover {
+      background-color: #FDF1EB !important;
+      border-color: #DCA7A2 !important;
+    }
+    main form input:not([type="range"]):not([type="checkbox"]):not([type="radio"]):focus,
+    main form textarea:focus {
+      background-color: #FFFDFB !important;
+      border-color: #944745 !important;
+      box-shadow: 0 0 0 3px rgba(231, 138, 134, 0.22) !important;
+      outline: none !important;
     }
   </style>
 
@@ -341,7 +381,6 @@
         </div>
       </div>
     </div>
-    </div>
   </header>
 
   <!-- Flash Messages -->
@@ -406,7 +445,7 @@
             <span class="material-symbols-outlined text-sage-accent text-[16px] mt-0.5">schedule</span>
             <div>
               <p class="font-semibold text-espresso-deep">Jam Operasional:</p>
-              <p class="leading-relaxed">Buka setiap Hari<br>Jam 08.00 - 20.00 WIB</p>
+              <p class="leading-relaxed"><span>Buka Setiap Hari</span><br/><span>Jam 08.00 – 20.00 WIB</span></p>
             </div>
           </div>
           <div class="flex items-start gap-2 text-xs text-sand-neutral">
@@ -475,7 +514,7 @@
   </nav>
 
   <!-- ANNOUNCEMENT NOTIFICATION DRAWER (SLIDE-OVER DARI SISI KANAN) -->
-  <div id="announcementModal" class="fixed inset-0 z-50 hidden">
+  <div id="announcementModal" class="fixed inset-0 z-[75] hidden">
     <!-- Backdrop with Fade Animation -->
     <div id="announcementModalBackdrop" class="fixed inset-0 luxe-backdrop transition-opacity duration-500 ease-out opacity-0 cursor-pointer" onclick="closeAnnouncementModal()"></div>
     
@@ -585,52 +624,70 @@
     }
   </script>
 
-  <!-- LUXURY SCROLL REVEAL ENGINE (Hanya Bergeser Saat Di-Scroll Masuk Layar) -->
+  <!-- LUXURY SCROLL REVEAL ENGINE -->
   <script>
     document.addEventListener('DOMContentLoaded', function() {
+      const revealSelector = '.scroll-reveal, .stagger-container > article, #katalog-produk article, #flash-sale-section article, .reveal-card, .promo-card';
+      const itemsToReveal = Array.from(document.querySelectorAll(revealSelector));
+
+      function revealElement(el, delay = 0) {
+        if (el.classList.contains('is-revealed')) return;
+        setTimeout(() => {
+          el.classList.add('is-revealed');
+        }, delay);
+      }
+
+      function revealVisibleNow() {
+        const vh = window.innerHeight || document.documentElement.clientHeight;
+        let visibleIdx = 0;
+        itemsToReveal.forEach(el => {
+          if (el.classList.contains('is-revealed')) return;
+          const rect = el.getBoundingClientRect();
+          if (rect.top < vh + 90 && rect.bottom > -40) {
+            revealElement(el, Math.min(visibleIdx, 5) * 85);
+            visibleIdx++;
+          }
+        });
+      }
+
       if ('IntersectionObserver' in window) {
-        // Observer untuk setiap item / card: HANYA bergeser saat benar-benar di-scroll masuk ke viewport pengguna
         const cardObserver = new IntersectionObserver((entries, obs) => {
           entries.forEach(entry => {
             if (entry.isIntersecting) {
               const el = entry.target;
-              
-              // Hitung index relatif di dalam container induk untuk efek stagger bergeser satu-satu
               const parent = el.parentElement;
               let delay = 0;
               if (parent) {
                 const siblings = Array.from(parent.children).filter(child => child.classList.contains('scroll-reveal') || child.tagName === el.tagName);
                 const index = siblings.indexOf(el);
                 if (index >= 0) {
-                  // Beri jeda bergeser satu-satu per kartu dalam satu baris pandangan
-                  delay = (index % 4) * 160;
+                  delay = (index % 4) * 95;
                 }
               }
-
-              setTimeout(() => {
-                el.classList.add('is-revealed');
-              }, delay);
-
+              revealElement(el, delay);
               obs.unobserve(el);
             }
           });
         }, {
-          threshold: 0.08, // Elemen harus minimal 8% masuk ke layar saat di-scroll
-          rootMargin: '0px 0px -25px 0px' // Tidak langsung jalan otomatis sebelum di-scroll ke bawah
+          threshold: 0.01,
+          rootMargin: '80px 0px 80px 0px'
         });
 
-        // Daftarkan setiap kartu produk dan seksi konten secara individual (TIDAK ADA timer paksa otomatis)
-        const itemsToReveal = document.querySelectorAll('.scroll-reveal, .stagger-container > article, #katalog-produk article, #flash-sale-section article, .reveal-card, .promo-card');
-        itemsToReveal.forEach(el => {
-          cardObserver.observe(el);
-        });
+        itemsToReveal.forEach(el => cardObserver.observe(el));
 
+        // Pastikan jump/scrollIntoView/hashchange selalu memicu reveal tanpa layar blank
+        window.addEventListener('scroll', revealVisibleNow, { passive: true });
+        window.addEventListener('hashchange', () => setTimeout(revealVisibleNow, 80));
+        requestAnimationFrame(revealVisibleNow);
       } else {
-        // Fallback untuk browser lawas tanpa IntersectionObserver
-        document.querySelectorAll('.scroll-reveal, article').forEach(el => {
-          el.classList.add('is-revealed');
-        });
+        itemsToReveal.forEach(el => el.classList.add('is-revealed'));
       }
+
+      document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+          closeAnnouncementModal();
+        }
+      });
     });
   </script>
 

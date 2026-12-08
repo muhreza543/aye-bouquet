@@ -294,7 +294,7 @@
         @endif
         <div class="relative w-full sm:w-60">
           <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-sand-neutral text-[16px] shrink-0">search</span>
-          <input type="text" name="cari" value="{{ $search }}" placeholder="Cari nama buket..." class="w-full pl-9 pr-3 py-1.5 rounded-full bg-surface-elevated border border-border-delicate text-xs text-espresso-deep focus:outline-none focus:ring-2 focus:ring-rose-accent shadow-xs"/>
+          <input type="text" name="cari" value="{{ $search }}" placeholder="Cari nama buket..." class="w-full pl-9 pr-3 py-1.5 rounded-full bg-[#FCF7F0] border border-[#E3D5C9] text-xs text-espresso-deep focus:outline-none focus:ring-2 focus:ring-rose-accent shadow-xs"/>
         </div>
         <button type="submit" class="w-full sm:w-auto px-4 py-1.5 rounded-full bg-primary text-white text-xs font-semibold hover:bg-on-primary-container transition-colors shadow-xs">
           Cari
@@ -829,15 +829,15 @@
 </div>
 
 <!-- PRODUCT DETAIL MODAL -->
-<div id="productDetailModal" class="fixed inset-0 z-50 bg-espresso-deep/60 backdrop-blur-md hidden items-center justify-center p-4">
-  <div class="bg-surface-elevated rounded-3xl max-w-lg w-full p-5 sm:p-6 border border-border-delicate shadow-2xl relative max-h-[90vh] overflow-y-auto">
-    <button onclick="closeDetailModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-surface-cream text-sand-neutral hover:text-espresso-deep flex items-center justify-center">
-      <span class="material-symbols-outlined text-[18px]">close</span>
+<div id="productDetailModal" onclick="if (event.target === this) closeDetailModal()" class="fixed inset-0 z-[80] bg-espresso-deep/60 backdrop-blur-md hidden items-center justify-center p-4">
+  <div class="bg-surface-elevated rounded-3xl max-w-lg w-full p-5 sm:p-6 border border-border-delicate shadow-2xl relative max-h-[90vh] overflow-y-auto" onclick="event.stopPropagation()">
+    <button type="button" onclick="closeDetailModal()" class="absolute top-4 right-4 z-20 w-8 h-8 rounded-full bg-surface-cream text-sand-neutral hover:text-espresso-deep hover:bg-blush-soft flex items-center justify-center cursor-pointer shadow-xs transition-colors" aria-label="Tutup modal detail">
+      <span class="material-symbols-outlined text-[18px] pointer-events-none">close</span>
     </button>
 
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
       <div class="h-56 sm:h-64 rounded-2xl overflow-hidden bg-surface-cream">
-        <img id="modalImg" src="" alt="" class="w-full h-full object-cover"/>
+        <img id="modalImg" src="{{ asset('images/logo.jpg') }}" alt="Detail Buket" class="w-full h-full object-cover"/>
       </div>
       <div class="flex flex-col justify-between">
         <div>
@@ -928,5 +928,11 @@
     document.getElementById('productDetailModal').classList.add('hidden');
     document.getElementById('productDetailModal').classList.remove('flex');
   }
+
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+      closeDetailModal();
+    }
+  });
 </script>
 @endsection
