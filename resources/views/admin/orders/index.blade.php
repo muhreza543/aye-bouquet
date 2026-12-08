@@ -425,12 +425,15 @@
                   Tanggal Pengambilan *
                 </label>
 
-                <input type="hidden" name="pickup_or_delivery_date" id="createPickupDate" value="{{ old('pickup_or_delivery_date', date('Y-m-d')) }}" required>
+                @php
+                  $defaultPickupDate = old('pickup_or_delivery_date', \Carbon\Carbon::now('Asia/Jakarta')->toDateString());
+                @endphp
+                <input type="hidden" name="pickup_or_delivery_date" id="createPickupDate" value="{{ $defaultPickupDate }}" required>
 
                 <button type="button" id="datePickerTrigger"
-                  onclick="document.getElementById('timePickerDropdown')?.classList.add('hidden'); document.getElementById('datePickerDropdown').classList.toggle('hidden'); renderPickupCalendar();"
-                  class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-border-delicate text-xs text-left flex items-center justify-between gap-2 hover:border-primary/60 focus:outline-none focus:ring-2 focus:ring-rose-accent transition-all group">
-                  <span id="dateDisplayText" class="text-espresso-deep font-semibold truncate">{{ date('d M Y') }}</span>
+                  onclick="document.getElementById('timePickerDropdown')?.classList.add('hidden'); document.getElementById('floristPickerDropdown')?.classList.add('hidden'); document.getElementById('datePickerDropdown').classList.toggle('hidden'); renderPickupCalendar();"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-border-delicate text-xs text-left flex items-center justify-between gap-2 hover:border-primary/60 focus:outline-none focus:ring-2 focus:ring-rose-accent transition-all group cursor-pointer">
+                  <span id="dateDisplayText" class="text-espresso-deep font-semibold truncate">{{ \Carbon\Carbon::parse($defaultPickupDate, 'Asia/Jakarta')->translatedFormat('d M Y') }}</span>
                   <span class="material-symbols-outlined text-[16px] text-sand-neutral group-hover:text-primary transition-colors shrink-0">calendar_month</span>
                 </button>
 
@@ -493,20 +496,6 @@
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-<<<<<<< HEAD
-              <div>
-                <label class="block text-xs font-semibold text-espresso-deep mb-1">Jam Pengambilan (WIB) *</label>
-                <input type="hidden" name="pickup_time" id="createPickupTime" value=""/>
-                <div class="flex items-center justify-between gap-2 px-2 py-1.5 rounded-xl bg-white border border-border-delicate focus-within:ring-2 focus-within:ring-rose-accent min-h-[38px]">
-                  <div class="flex items-center gap-1.5 flex-1 min-w-0">
-                    <select id="createPickupHour" onchange="onPickupHourChange('create')" class="w-16 px-2 py-1 rounded-lg bg-surface-cream text-xs text-espresso-deep font-semibold focus:outline-none cursor-pointer">
-                    </select>
-                    <span id="createPickupSep" class="text-xs font-bold text-sand-neutral select-none">:</span>
-                    <select id="createPickupMinute" onchange="syncPickupHiddenValue('create')" class="w-16 px-2 py-1 rounded-lg bg-surface-cream text-xs text-espresso-deep font-semibold focus:outline-none cursor-pointer">
-                    </select>
-                  </div>
-                  <span id="createPickupZone" class="px-2 py-0.5 rounded-md bg-blush-soft text-[10px] font-bold text-primary shrink-0 select-none">WIB</span>
-=======
               <!-- Jam Pengambilan (WIB) - Custom Aesthetic Time Picker -->
               <div class="relative" id="customTimeWrapper">
                 <label class="block text-xs font-semibold text-espresso-deep mb-1" for="timePickerTrigger">
@@ -516,8 +505,8 @@
                 <input type="hidden" name="pickup_time" id="createPickupTime" value="{{ old('pickup_time') }}">
 
                 <button type="button" id="timePickerTrigger"
-                  onclick="document.getElementById('timePickerDropdown').classList.toggle('hidden')"
-                  class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-border-delicate text-xs text-left flex items-center justify-between gap-2 hover:border-primary/60 focus:outline-none focus:ring-2 focus:ring-rose-accent transition-all group">
+                  onclick="document.getElementById('datePickerDropdown')?.classList.add('hidden'); document.getElementById('floristPickerDropdown')?.classList.add('hidden'); document.getElementById('timePickerDropdown').classList.toggle('hidden'); updateTimePickerUI();"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-border-delicate text-xs text-left flex items-center justify-between gap-2 hover:border-primary/60 focus:outline-none focus:ring-2 focus:ring-rose-accent transition-all group cursor-pointer">
                   <span id="timeDisplayText" class="text-sand-neutral truncate">Pilih jam (08:00 - 20:00)...</span>
                   <span class="flex items-center gap-1.5 shrink-0">
                     <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-surface-cream text-espresso-deep border border-border-delicate">WIB</span>
@@ -532,9 +521,9 @@
                   <div class="flex items-center justify-between pb-2.5 mb-2.5 border-b border-border-delicate">
                     <div>
                       <p class="font-serif text-xs font-bold text-espresso-deep">Jadwal Pengambilan</p>
-                      <p class="text-[10px] text-sand-neutral">Buka Toko: 08:00 – 20:00 WIB</p>
+                      <p class="text-[10px] text-sand-neutral">Buka Toko: 08:00 – 20:00 WIB (Opsional / Fleksibel)</p>
                     </div>
-                    <button type="button" onclick="resetPickupTime()" class="text-[11px] font-semibold text-primary hover:underline">
+                    <button type="button" onclick="resetPickupTime()" class="text-[11px] font-semibold text-primary hover:underline cursor-pointer">
                       Reset
                     </button>
                   </div>
@@ -542,10 +531,10 @@
                   <div class="mb-3">
                     <p class="text-[10px] font-bold uppercase tracking-wider text-sand-neutral mb-1.5">Waktu Populer</p>
                     <div class="grid grid-cols-4 gap-1.5">
-                      <button type="button" onclick="setQuickTime('09','00')" class="py-1.5 rounded-lg text-[11px] font-semibold bg-white border border-border-delicate text-espresso-deep hover:border-primary hover:bg-primary/5 transition-all">09:00</button>
-                      <button type="button" onclick="setQuickTime('11','00')" class="py-1.5 rounded-lg text-[11px] font-semibold bg-white border border-border-delicate text-espresso-deep hover:border-primary hover:bg-primary/5 transition-all">11:00</button>
-                      <button type="button" onclick="setQuickTime('14','00')" class="py-1.5 rounded-lg text-[11px] font-semibold bg-white border border-border-delicate text-espresso-deep hover:border-primary hover:bg-primary/5 transition-all">14:00</button>
-                      <button type="button" onclick="setQuickTime('16','30')" class="py-1.5 rounded-lg text-[11px] font-semibold bg-white border border-border-delicate text-espresso-deep hover:border-primary hover:bg-primary/5 transition-all">16:30</button>
+                      <button type="button" data-quick-time="09:00" onclick="setQuickTime('09','00')" class="quick-time-btn py-1.5 rounded-lg text-[11px] font-semibold bg-white border border-border-delicate text-espresso-deep hover:border-primary hover:bg-primary/5 transition-all cursor-pointer">09:00</button>
+                      <button type="button" data-quick-time="11:00" onclick="setQuickTime('11','00')" class="quick-time-btn py-1.5 rounded-lg text-[11px] font-semibold bg-white border border-border-delicate text-espresso-deep hover:border-primary hover:bg-primary/5 transition-all cursor-pointer">11:00</button>
+                      <button type="button" data-quick-time="14:00" onclick="setQuickTime('14','00')" class="quick-time-btn py-1.5 rounded-lg text-[11px] font-semibold bg-white border border-border-delicate text-espresso-deep hover:border-primary hover:bg-primary/5 transition-all cursor-pointer">14:00</button>
+                      <button type="button" data-quick-time="16:30" onclick="setQuickTime('16','30')" class="quick-time-btn py-1.5 rounded-lg text-[11px] font-semibold bg-white border border-border-delicate text-espresso-deep hover:border-primary hover:bg-primary/5 transition-all cursor-pointer">16:30</button>
                     </div>
                   </div>
 
@@ -555,7 +544,7 @@
                       <div class="grid grid-cols-3 gap-1 max-h-32 overflow-y-auto pr-1">
                         @foreach(['08','09','10','11','12','13','14','15','16','17','18','19','20'] as $hour)
                           <button type="button" data-hour="{{ $hour }}" onclick="selectPickupHour('{{ $hour }}')"
-                            class="hour-btn py-1 rounded-lg text-[11px] font-semibold bg-white border border-border-delicate text-espresso-deep hover:border-primary transition-all">
+                            class="hour-btn py-1 rounded-lg text-[11px] font-semibold bg-white border border-border-delicate text-espresso-deep hover:border-primary transition-all cursor-pointer">
                             {{ $hour }}
                           </button>
                         @endforeach
@@ -567,7 +556,7 @@
                       <div class="grid grid-cols-2 gap-1">
                         @foreach(['00','10','15','20','30','40','45','50'] as $minute)
                           <button type="button" data-minute="{{ $minute }}" onclick="selectPickupMinute('{{ $minute }}')"
-                            class="minute-btn py-1 rounded-lg text-[11px] font-semibold bg-white border border-border-delicate text-espresso-deep hover:border-primary transition-all">
+                            class="minute-btn py-1 rounded-lg text-[11px] font-semibold bg-white border border-border-delicate text-espresso-deep hover:border-primary transition-all cursor-pointer">
                             :{{ $minute }}
                           </button>
                         @endforeach
@@ -581,26 +570,25 @@
                       <span id="previewSelectedTime" class="font-bold text-espresso-deep">--:-- WIB</span>
                     </div>
                     <button type="button" onclick="document.getElementById('timePickerDropdown').classList.add('hidden')"
-                      class="px-3.5 py-1.5 rounded-xl bg-primary text-white text-[11px] font-semibold hover:opacity-90 transition-opacity shadow-sm">
+                      class="px-3.5 py-1.5 rounded-xl bg-primary text-white text-[11px] font-semibold hover:opacity-90 transition-opacity shadow-sm cursor-pointer">
                       Terapkan
                     </button>
                   </div>
->>>>>>> e9f0856c1353e9d3daefa7cb5f91d20a61907e75
                 </div>
               </div>
+
               <!-- Florist Bertugas - Custom Aesthetic Dropdown -->
               <div class="relative" id="customFloristWrapper">
                 <label class="block text-xs font-semibold text-espresso-deep mb-1" for="floristPickerTrigger">
                   Florist Bertugas
                 </label>
 
-                <!-- Sesuaikan atribut name="..." jika di kode aslimu berbeda -->
-                <input type="hidden" name="florist_name" id="createFloristInput" value="{{ old('florist_name') }}">
+                <input type="hidden" name="assigned_florist_id" id="createFloristInput" value="{{ old('assigned_florist_id') }}">
 
                 <!-- Tombol Trigger Utama -->
                 <button type="button" id="floristPickerTrigger"
                   onclick="document.getElementById('datePickerDropdown')?.classList.add('hidden'); document.getElementById('timePickerDropdown')?.classList.add('hidden'); document.getElementById('floristPickerDropdown').classList.toggle('hidden');"
-                  class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-border-delicate text-xs text-left flex items-center justify-between gap-2 hover:border-primary/60 focus:outline-none focus:ring-2 focus:ring-rose-accent transition-all group">
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-border-delicate text-xs text-left flex items-center justify-between gap-2 hover:border-primary/60 focus:outline-none focus:ring-2 focus:ring-rose-accent transition-all group cursor-pointer">
                   <span id="floristDisplayText" class="text-sand-neutral truncate">-- Pilih Florist Bertugas --</span>
                   <span class="material-symbols-outlined text-[18px] text-sand-neutral group-hover:text-primary transition-colors shrink-0">expand_more</span>
                 </button>
@@ -615,49 +603,43 @@
                       <p class="font-serif text-xs font-bold text-espresso-deep">Pilih Florist Bertugas</p>
                       <p class="text-[10px] text-sand-neutral">Penanggung jawab perangkaian buket</p>
                     </div>
-                    <button type="button" onclick="selectCreateFlorist('', '', '')" class="text-[11px] font-semibold text-primary hover:underline">
+                    <button type="button" onclick="selectCreateFlorist('', '', '')" class="text-[11px] font-semibold text-primary hover:underline cursor-pointer">
                       Reset
                     </button>
                   </div>
 
                   <!-- Daftar Florist -->
-                  <div class="space-y-1.5">
-                    <!-- Opsi 1: Owner -->
-                    <button type="button"
-                      data-florist-val="Owner (Ananda Yosy Dea Kartika)"
-                      onclick="selectCreateFlorist('Owner (Ananda Yosy Dea Kartika)', 'Ananda Yosy Dea Kartika', 'Owner')"
-                      class="florist-option-btn w-full p-2.5 rounded-xl bg-white border border-border-delicate hover:border-primary hover:bg-primary/5 text-left flex items-center justify-between gap-2.5 transition-all">
-                      <div class="flex items-center gap-2.5 min-w-0">
-                        <span class="w-8 h-8 rounded-full bg-primary/10 text-primary font-serif font-bold text-xs flex items-center justify-center shrink-0">
-                          AY
-                        </span>
-                        <div class="min-w-0">
-                          <p class="text-xs font-bold text-espresso-deep truncate">Ananda Yosy Dea Kartika</p>
-                          <p class="text-[10px] text-sand-neutral">Owner • AYE Bouquet</p>
+                  <div class="space-y-1.5 max-h-56 overflow-y-auto">
+                    @foreach($florists as $f)
+                      @php
+                        $words = preg_split('/\s+/', trim($f->name));
+                        $initials = strtoupper(mb_substr($words[0] ?? 'F', 0, 1) . mb_substr($words[1] ?? '', 0, 1));
+                        $roleLabel = $f->role === 'owner' ? 'Owner • AYE Bouquet' : 'Karyawan • Tim Florist';
+                        $roleShort = $f->role === 'owner' ? 'Owner' : 'Karyawan';
+                      @endphp
+                      <button type="button"
+                        data-florist-id="{{ $f->id }}"
+                        data-florist-name="{{ $f->name }}"
+                        data-florist-role="{{ $roleShort }}"
+                        onclick="selectCreateFlorist('{{ $f->id }}', '{{ addslashes($f->name) }}', '{{ $roleShort }}')"
+                        class="florist-option-btn w-full p-2.5 rounded-xl bg-white border border-border-delicate hover:border-primary hover:bg-primary/5 text-left flex items-center justify-between gap-2.5 transition-all cursor-pointer">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                          <span class="w-8 h-8 rounded-full {{ $f->role === 'owner' ? 'bg-primary/10 text-primary' : 'bg-surface-cream text-espresso-deep border border-border-delicate' }} font-serif font-bold text-xs flex items-center justify-center shrink-0">
+                            {{ $initials }}
+                          </span>
+                          <div class="min-w-0">
+                            <p class="text-xs font-bold text-espresso-deep truncate">{{ $f->name }}</p>
+                            <p class="text-[10px] text-sand-neutral">{{ $roleLabel }}</p>
+                          </div>
                         </div>
-                      </div>
-                      <span class="florist-check material-symbols-outlined text-[16px] text-primary hidden shrink-0">check_circle</span>
-                    </button>
-
-                    <!-- Opsi 2: Karyawan -->
-                    <button type="button"
-                      data-florist-val="Siti Rohani (Karyawan)"
-                      onclick="selectCreateFlorist('Siti Rohani (Karyawan)', 'Siti Rohani', 'Karyawan')"
-                      class="florist-option-btn w-full p-2.5 rounded-xl bg-white border border-border-delicate hover:border-primary hover:bg-primary/5 text-left flex items-center justify-between gap-2.5 transition-all">
-                      <div class="flex items-center gap-2.5 min-w-0">
-                        <span class="w-8 h-8 rounded-full bg-surface-cream text-espresso-deep border border-border-delicate font-serif font-bold text-xs flex items-center justify-center shrink-0">
-                          SR
-                        </span>
-                        <div class="min-w-0">
-                          <p class="text-xs font-bold text-espresso-deep truncate">Siti Rohani</p>
-                          <p class="text-[10px] text-sand-neutral">Karyawan • Tim Florist</p>
-                        </div>
-                      </div>
-                      <span class="florist-check material-symbols-outlined text-[16px] text-primary hidden shrink-0">check_circle</span>
-                    </button>
+                        <span class="florist-check material-symbols-outlined text-[16px] text-primary hidden shrink-0">check_circle</span>
+                      </button>
+                    @endforeach
                   </div>
                 </div>
               </div>
+            </div>
+          </div>
         </div>
 
         <!-- 2. Produk & Rincian Pesanan -->
@@ -907,165 +889,293 @@
 
 @section('scripts')
 <script>
-                window.bulanIndo = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
-                window.selectedPickupDateObj = new Date();
-                window.currentCalendarYear = window.selectedPickupDateObj.getFullYear();
-                window.currentCalendarMonth = window.selectedPickupDateObj.getMonth();
+  window.bulanIndo = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
 
-                window.formatYMD = function(date) {
-                  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
-                };
+  window.getCreateNowWibParts = function() {
+    const now = new Date();
+    const fmt = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Asia/Jakarta',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false
+    });
+    const map = {};
+    fmt.formatToParts(now).forEach(p => { map[p.type] = p.value; });
+    const hourNum = Number(map.hour) === 24 ? 0 : Number(map.hour);
+    const minuteNum = Number(map.minute);
+    return {
+      dateStr: `${map.year}-${map.month}-${map.day}`,
+      hour: hourNum,
+      minute: minuteNum
+    };
+  };
 
-                window.formatIndoDate = function(date) {
-                  return `${String(date.getDate()).padStart(2, '0')} ${window.bulanIndo[date.getMonth()]} ${date.getFullYear()}`;
-                };
+  window.parseYMD = function(ymd) {
+    const m = String(ymd || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (!m) return new Date();
+    return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+  };
 
-                window.renderPickupCalendar = function() {
-                  const grid = document.getElementById('calendarDaysGrid');
-                  const title = document.getElementById('calendarMonthYear');
-                  const hiddenInput = document.getElementById('createPickupDate');
-                  const displayText = document.getElementById('dateDisplayText');
-                  const previewText = document.getElementById('previewSelectedDate');
-                  if (!grid) return;
+  const initialDateVal = document.getElementById('createPickupDate')?.value;
+  window.selectedPickupDateObj = initialDateVal ? window.parseYMD(initialDateVal) : new Date();
+  window.currentCalendarYear = window.selectedPickupDateObj.getFullYear();
+  window.currentCalendarMonth = window.selectedPickupDateObj.getMonth();
 
-                  title.textContent = `${window.bulanIndo[window.currentCalendarMonth]} ${window.currentCalendarYear}`;
-                  grid.innerHTML = '';
+  window.formatYMD = function(date) {
+    return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+  };
 
-                  const firstDay = new Date(window.currentCalendarYear, window.currentCalendarMonth, 1).getDay();
-                  const daysInMonth = new Date(window.currentCalendarYear, window.currentCalendarMonth + 1, 0).getDate();
-                  const selectedYMD = window.formatYMD(window.selectedPickupDateObj);
-                  const todayYMD = window.formatYMD(new Date());
+  window.formatIndoDate = function(date) {
+    return `${String(date.getDate()).padStart(2, '0')} ${window.bulanIndo[date.getMonth()]} ${date.getFullYear()}`;
+  };
 
-                  for (let i = 0; i < firstDay; i++) grid.innerHTML += `<span></span>`;
+  window.renderPickupCalendar = function() {
+    const grid = document.getElementById('calendarDaysGrid');
+    const title = document.getElementById('calendarMonthYear');
+    const hiddenInput = document.getElementById('createPickupDate');
+    const displayText = document.getElementById('dateDisplayText');
+    const previewText = document.getElementById('previewSelectedDate');
+    if (!grid) return;
 
-                  for (let day = 1; day <= daysInMonth; day++) {
-                    const cellDate = new Date(window.currentCalendarYear, window.currentCalendarMonth, day);
-                    const cellYMD = window.formatYMD(cellDate);
-                    const isSelected = cellYMD === selectedYMD;
-                    const isToday = cellYMD === todayYMD;
+    title.textContent = `${window.bulanIndo[window.currentCalendarMonth]} ${window.currentCalendarYear}`;
+    grid.innerHTML = '';
 
-                    let btnClass = 'py-1.5 rounded-lg text-[11px] font-semibold transition-all ';
-                    btnClass += isSelected
-                      ? 'bg-primary text-white shadow-sm'
-                      : (isToday
-                          ? 'bg-surface-cream text-primary border border-primary/40 hover:bg-primary/10'
-                          : 'bg-white text-espresso-deep border border-border-delicate/70 hover:border-primary');
+    const firstDay = new Date(window.currentCalendarYear, window.currentCalendarMonth, 1).getDay();
+    const daysInMonth = new Date(window.currentCalendarYear, window.currentCalendarMonth + 1, 0).getDate();
+    const selectedYMD = window.formatYMD(window.selectedPickupDateObj);
+    const todayYMD = window.getCreateNowWibParts().dateStr;
 
-                    const btn = document.createElement('button');
-                    btn.type = 'button';
-                    btn.textContent = day;
-                    btn.className = btnClass;
-                    btn.onclick = function(e) {
-                      e.stopPropagation();
-                      window.selectedPickupDateObj = cellDate;
-                      window.renderPickupCalendar();
-                    };
-                    grid.appendChild(btn);
-                  }
+    for (let i = 0; i < firstDay; i++) grid.innerHTML += `<span></span>`;
 
-                  hiddenInput.value = selectedYMD;
-                  const formatted = window.formatIndoDate(window.selectedPickupDateObj);
-                  displayText.textContent = formatted;
-                  previewText.textContent = formatted;
-                };
+    for (let day = 1; day <= daysInMonth; day++) {
+      const cellDate = new Date(window.currentCalendarYear, window.currentCalendarMonth, day);
+      const cellYMD = window.formatYMD(cellDate);
+      const isSelected = cellYMD === selectedYMD;
+      const isToday = cellYMD === todayYMD;
+      const isPast = cellYMD < todayYMD;
 
-                window.changeCalendarMonth = function(step) {
-                  window.currentCalendarMonth += step;
-                  if (window.currentCalendarMonth < 0) { window.currentCalendarMonth = 11; window.currentCalendarYear--; }
-                  else if (window.currentCalendarMonth > 11) { window.currentCalendarMonth = 0; window.currentCalendarYear++; }
-                  window.renderPickupCalendar();
-                };
+      let btnClass = 'py-1.5 rounded-lg text-[11px] font-semibold transition-all ';
+      if (isPast) {
+        btnClass += 'bg-surface-cream/40 text-sand-neutral/40 border border-transparent cursor-not-allowed';
+      } else if (isSelected) {
+        btnClass += 'bg-primary text-white shadow-sm cursor-pointer';
+      } else if (isToday) {
+        btnClass += 'bg-surface-cream text-primary border border-primary/40 hover:bg-primary/10 cursor-pointer';
+      } else {
+        btnClass += 'bg-white text-espresso-deep border border-border-delicate/70 hover:border-primary cursor-pointer';
+      }
 
-                window.setQuickPickupDate = function(daysToAdd) {
-                  const target = new Date();
-                  target.setDate(target.getDate() + daysToAdd);
-                  window.selectedPickupDateObj = target;
-                  window.currentCalendarYear = target.getFullYear();
-                  window.currentCalendarMonth = target.getMonth();
-                  window.renderPickupCalendar();
-                  document.getElementById('datePickerDropdown').classList.add('hidden');
-                };
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.textContent = day;
+      btn.disabled = isPast;
+      btn.className = btnClass;
+      if (!isPast) {
+        btn.onclick = function(e) {
+          e.stopPropagation();
+          window.selectedPickupDateObj = cellDate;
+          window.renderPickupCalendar();
+        };
+      }
+      grid.appendChild(btn);
+    }
 
-                // === Time Picker ===
-                window.selectedPickupHour = '';
-                window.selectedPickupMinute = '00';
+    hiddenInput.value = selectedYMD;
+    const formatted = window.formatIndoDate(window.selectedPickupDateObj);
+    displayText.textContent = formatted;
+    previewText.textContent = formatted;
+    if (typeof window.updateTimePickerUI === 'function') {
+      window.updateTimePickerUI();
+    }
+  };
 
-                window.updateTimePickerUI = function() {
-                  const hiddenInput = document.getElementById('createPickupTime');
-                  const displayText = document.getElementById('timeDisplayText');
-                  const previewText = document.getElementById('previewSelectedTime');
-                  if (!hiddenInput) return;
+  window.changeCalendarMonth = function(step) {
+    window.currentCalendarMonth += step;
+    if (window.currentCalendarMonth < 0) { window.currentCalendarMonth = 11; window.currentCalendarYear--; }
+    else if (window.currentCalendarMonth > 11) { window.currentCalendarMonth = 0; window.currentCalendarYear++; }
+    window.renderPickupCalendar();
+  };
 
-                  document.querySelectorAll('.hour-btn').forEach(btn => {
-                    const active = btn.dataset.hour === window.selectedPickupHour;
-                    btn.classList.toggle('bg-primary', active);
-                    btn.classList.toggle('text-white', active);
-                    btn.classList.toggle('border-primary', active);
-                    btn.classList.toggle('bg-white', !active);
-                    btn.classList.toggle('text-espresso-deep', !active);
-                  });
+  window.setQuickPickupDate = function(daysToAdd) {
+    const todayDate = window.parseYMD(window.getCreateNowWibParts().dateStr);
+    todayDate.setDate(todayDate.getDate() + daysToAdd);
+    window.selectedPickupDateObj = todayDate;
+    window.currentCalendarYear = todayDate.getFullYear();
+    window.currentCalendarMonth = todayDate.getMonth();
+    window.renderPickupCalendar();
+    document.getElementById('datePickerDropdown')?.classList.add('hidden');
+  };
 
-                  document.querySelectorAll('.minute-btn').forEach(btn => {
-                    const active = btn.dataset.minute === window.selectedPickupMinute && window.selectedPickupHour !== '';
-                    btn.classList.toggle('bg-primary', active);
-                    btn.classList.toggle('text-white', active);
-                    btn.classList.toggle('border-primary', active);
-                    btn.classList.toggle('bg-white', !active);
-                    btn.classList.toggle('text-espresso-deep', !active);
-                  });
+  // === Time Picker ===
+  const initialTimeVal = (document.getElementById('createPickupTime')?.value || '').trim();
+  const initialTimeMatch = initialTimeVal.match(/^(\d{2}):(\d{2})$/);
+  window.selectedPickupHour = initialTimeMatch ? initialTimeMatch[1] : '';
+  window.selectedPickupMinute = initialTimeMatch ? initialTimeMatch[2] : '00';
 
-                  if (window.selectedPickupHour) {
-                    const formatted = `${window.selectedPickupHour}:${window.selectedPickupMinute}`;
-                    hiddenInput.value = formatted;
-                    displayText.textContent = `${formatted} WIB`;
-                    displayText.classList.remove('text-sand-neutral');
-                    displayText.classList.add('text-espresso-deep', 'font-bold');
-                    previewText.textContent = `${formatted} WIB`;
-                  } else {
-                    hiddenInput.value = '';
-                    displayText.textContent = 'Pilih jam (08:00 - 20:00)...';
-                    displayText.classList.add('text-sand-neutral');
-                    displayText.classList.remove('text-espresso-deep', 'font-bold');
-                    previewText.textContent = '--:-- WIB';
-                  }
-                };
+  window.updateTimePickerUI = function() {
+    const hiddenInput = document.getElementById('createPickupTime');
+    const displayText = document.getElementById('timeDisplayText');
+    const previewText = document.getElementById('previewSelectedTime');
+    const dateInput = document.getElementById('createPickupDate');
+    if (!hiddenInput) return;
 
-                window.selectPickupHour = function(hour) {
-                  window.selectedPickupHour = hour;
-                  window.updateTimePickerUI();
-                };
+    const wib = window.getCreateNowWibParts();
+    const isToday = (dateInput?.value || wib.dateStr) === wib.dateStr;
 
-                window.selectPickupMinute = function(minute) {
-                  if (!window.selectedPickupHour) window.selectedPickupHour = '08';
-                  window.selectedPickupMinute = minute;
-                  window.updateTimePickerUI();
-                };
+    // Reset if previously selected time is already in the past for today
+    if (isToday && window.selectedPickupHour) {
+      const selH = Number(window.selectedPickupHour);
+      const selM = Number(window.selectedPickupMinute);
+      if (selH < wib.hour || (selH === wib.hour && selM <= wib.minute)) {
+        window.selectedPickupHour = '';
+        window.selectedPickupMinute = '00';
+      }
+    }
 
-                window.setQuickTime = function(hour, minute) {
-                  window.selectedPickupHour = hour;
-                  window.selectedPickupMinute = minute;
-                  window.updateTimePickerUI();
-                  document.getElementById('timePickerDropdown').classList.add('hidden');
-                };
+    document.querySelectorAll('.quick-time-btn').forEach(btn => {
+      const [qh, qm] = (btn.dataset.quickTime || '').split(':').map(Number);
+      const disabled = isToday && (qh < wib.hour || (qh === wib.hour && qm <= wib.minute));
+      btn.disabled = disabled;
+      btn.classList.toggle('opacity-40', disabled);
+      btn.classList.toggle('cursor-not-allowed', disabled);
+    });
 
-                window.resetPickupTime = function() {
-                  window.selectedPickupHour = '';
-                  window.selectedPickupMinute = '00';
-                  window.updateTimePickerUI();
-                };
+    document.querySelectorAll('.hour-btn').forEach(btn => {
+      const hNum = Number(btn.dataset.hour);
+      const disabled = isToday && (hNum < wib.hour || (hNum === wib.hour && wib.minute >= 50));
+      const active = !disabled && btn.dataset.hour === window.selectedPickupHour;
+      btn.disabled = disabled;
+      btn.classList.toggle('opacity-40', disabled);
+      btn.classList.toggle('cursor-not-allowed', disabled);
+      btn.classList.toggle('bg-primary', active);
+      btn.classList.toggle('text-white', active);
+      btn.classList.toggle('border-primary', active);
+      btn.classList.toggle('bg-white', !active);
+      btn.classList.toggle('text-espresso-deep', !active);
+    });
 
-                // Render awal tanggal hari ini & tutup otomatis saat klik di luar
-                window.renderPickupCalendar();
-                document.addEventListener('click', function(e) {
-                  const dateWrap = document.getElementById('customDateWrapper');
-                  const dateDrop = document.getElementById('datePickerDropdown');
-                  if (dateWrap && dateDrop && !dateWrap.contains(e.target)) dateDrop.classList.add('hidden');
+    document.querySelectorAll('.minute-btn').forEach(btn => {
+      const mNum = Number(btn.dataset.minute);
+      const selH = Number(window.selectedPickupHour || -1);
+      const disabled = isToday && window.selectedPickupHour !== '' && selH === wib.hour && mNum <= wib.minute;
+      const active = !disabled && btn.dataset.minute === window.selectedPickupMinute && window.selectedPickupHour !== '';
+      btn.disabled = disabled;
+      btn.classList.toggle('opacity-40', disabled);
+      btn.classList.toggle('cursor-not-allowed', disabled);
+      btn.classList.toggle('bg-primary', active);
+      btn.classList.toggle('text-white', active);
+      btn.classList.toggle('border-primary', active);
+      btn.classList.toggle('bg-white', !active);
+      btn.classList.toggle('text-espresso-deep', !active);
+    });
 
-                  const timeWrap = document.getElementById('customTimeWrapper');
-                  const timeDrop = document.getElementById('timePickerDropdown');
-                  if (timeWrap && timeDrop && !timeWrap.contains(e.target)) timeDrop.classList.add('hidden');
-                });
-              </script>
+    if (window.selectedPickupHour) {
+      const formatted = `${window.selectedPickupHour}:${window.selectedPickupMinute}`;
+      hiddenInput.value = formatted;
+      displayText.textContent = `${formatted} WIB`;
+      displayText.classList.remove('text-sand-neutral');
+      displayText.classList.add('text-espresso-deep', 'font-bold');
+      previewText.textContent = `${formatted} WIB`;
+    } else {
+      hiddenInput.value = '';
+      displayText.textContent = 'Pilih jam (08:00 - 20:00)...';
+      displayText.classList.add('text-sand-neutral');
+      displayText.classList.remove('text-espresso-deep', 'font-bold');
+      previewText.textContent = '--:-- WIB';
+    }
+  };
+
+  window.selectPickupHour = function(hour) {
+    window.selectedPickupHour = hour;
+    const wib = window.getCreateNowWibParts();
+    const isToday = (document.getElementById('createPickupDate')?.value || wib.dateStr) === wib.dateStr;
+    if (isToday && Number(hour) === wib.hour && Number(window.selectedPickupMinute) <= wib.minute) {
+      const nextValid = ['00','10','15','20','30','40','45','50'].find(m => Number(m) > wib.minute);
+      if (nextValid) window.selectedPickupMinute = nextValid;
+    }
+    window.updateTimePickerUI();
+  };
+
+  window.selectPickupMinute = function(minute) {
+    if (!window.selectedPickupHour) {
+      const firstEnabledHour = Array.from(document.querySelectorAll('.hour-btn')).find(b => !b.disabled);
+      window.selectedPickupHour = firstEnabledHour ? firstEnabledHour.dataset.hour : '08';
+    }
+    window.selectedPickupMinute = minute;
+    window.updateTimePickerUI();
+  };
+
+  window.setQuickTime = function(hour, minute) {
+    window.selectedPickupHour = hour;
+    window.selectedPickupMinute = minute;
+    window.updateTimePickerUI();
+    document.getElementById('timePickerDropdown')?.classList.add('hidden');
+  };
+
+  window.resetPickupTime = function() {
+    window.selectedPickupHour = '';
+    window.selectedPickupMinute = '00';
+    window.updateTimePickerUI();
+  };
+
+  // === Florist Picker ===
+  window.selectCreateFlorist = function(floristId, floristName, floristRole) {
+    const hiddenInput = document.getElementById('createFloristInput');
+    const displayText = document.getElementById('floristDisplayText');
+    const dropdown = document.getElementById('floristPickerDropdown');
+    if (!hiddenInput || !displayText) return;
+
+    hiddenInput.value = floristId || '';
+
+    document.querySelectorAll('.florist-option-btn').forEach(btn => {
+      const isMatch = floristId !== '' && String(btn.dataset.floristId) === String(floristId);
+      btn.classList.toggle('border-primary', isMatch);
+      btn.classList.toggle('bg-primary/5', isMatch);
+      const checkIcon = btn.querySelector('.florist-check');
+      if (checkIcon) checkIcon.classList.toggle('hidden', !isMatch);
+    });
+
+    if (floristId && floristName) {
+      displayText.textContent = floristRole === 'Owner' ? `Owner (${floristName})` : `${floristName} (${floristRole})`;
+      displayText.classList.remove('text-sand-neutral');
+      displayText.classList.add('text-espresso-deep', 'font-bold');
+    } else {
+      displayText.textContent = '-- Pilih Florist Bertugas --';
+      displayText.classList.add('text-sand-neutral');
+      displayText.classList.remove('text-espresso-deep', 'font-bold');
+    }
+
+    if (dropdown) dropdown.classList.add('hidden');
+  };
+
+  // Restore old florist selection if present (after validation error)
+  const initialFloristId = document.getElementById('createFloristInput')?.value;
+  if (initialFloristId) {
+    const matchingBtn = document.querySelector(`.florist-option-btn[data-florist-id="${initialFloristId}"]`);
+    if (matchingBtn) {
+      window.selectCreateFlorist(matchingBtn.dataset.floristId, matchingBtn.dataset.floristName, matchingBtn.dataset.floristRole);
+    }
+  }
+
+  // Render awal tanggal & tutup otomatis dropdown saat klik di luar
+  window.renderPickupCalendar();
+  document.addEventListener('click', function(e) {
+    const dateWrap = document.getElementById('customDateWrapper');
+    const dateDrop = document.getElementById('datePickerDropdown');
+    if (dateWrap && dateDrop && !dateWrap.contains(e.target)) dateDrop.classList.add('hidden');
+
+    const timeWrap = document.getElementById('customTimeWrapper');
+    const timeDrop = document.getElementById('timePickerDropdown');
+    if (timeWrap && timeDrop && !timeWrap.contains(e.target)) timeDrop.classList.add('hidden');
+
+    const floristWrap = document.getElementById('customFloristWrapper');
+    const floristDrop = document.getElementById('floristPickerDropdown');
+    if (floristWrap && floristDrop && !floristWrap.contains(e.target)) floristDrop.classList.add('hidden');
+  });
+</script>
 <script>
   function toggleOrderBank(method) {
     const bankContainer = document.getElementById('orderBankContainer');
