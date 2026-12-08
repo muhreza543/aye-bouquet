@@ -430,6 +430,7 @@
               <div>
                 <label class="block text-xs font-semibold text-espresso-deep mb-1" for="createPickupTime">Jam Pengambilan (WIB)</label>
                 <input type="time" name="pickup_time" id="createPickupTime" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-border-delicate text-xs text-espresso-deep focus:outline-none focus:ring-2 focus:ring-rose-accent"/>
+                <p id="createPickupTimeError" class="hidden text-[10px] text-primary font-semibold mt-1"></p>
               </div>
               <div>
                 <label class="block text-xs font-semibold text-espresso-deep mb-1">Florist Bertugas</label>
@@ -468,13 +469,13 @@
                   <input type="text" name="items[0][product_name]" id="itemProductName" required placeholder="Nama buket / item kado" class="w-full px-3 py-2 rounded-xl bg-white border border-border-delicate text-xs text-espresso-deep"/>
                 </div>
                 <div>
-                  <input type="number" name="items[0][price]" id="itemPrice" min="0" required placeholder="Harga Satuan (Rp)" class="w-full px-3 py-2 rounded-xl bg-white border border-border-delicate text-xs text-espresso-deep" oninput="calculateTotal()"/>
+                  <input type="number" name="items[0][price]" id="itemPrice" min="0" step="1" required placeholder="Harga Satuan (Rp)" class="no-negative-number w-full px-3 py-2 rounded-xl bg-white border border-border-delicate text-xs text-espresso-deep" oninput="sanitizeNonNegativeInt(this, 0); calculateTotal()"/>
                 </div>
               </div>
               <div class="grid grid-cols-3 gap-2 mt-2">
                 <div>
                   <label class="block text-[11px] text-sand-neutral mb-0.5">Jumlah (Qty)</label>
-                  <input type="number" name="items[0][quantity]" id="itemQuantity" value="1" min="1" required class="w-full px-3 py-2 rounded-xl bg-white border border-border-delicate text-xs text-espresso-deep" oninput="calculateTotal()"/>
+                  <input type="number" name="items[0][quantity]" id="itemQuantity" value="1" min="1" step="1" required class="no-negative-number w-full px-3 py-2 rounded-xl bg-white border border-border-delicate text-xs text-espresso-deep" oninput="sanitizeNonNegativeInt(this, 1); calculateTotal()" onblur="enforceMinNumber(this, 1); calculateTotal()"/>
                 </div>
                 <div class="col-span-2">
                   <label class="block text-[11px] text-sand-neutral mb-0.5">Catatan Variasi (Warna Pita/Wrap)</label>
@@ -509,7 +510,7 @@
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
                 <label class="block text-xs font-semibold text-espresso-deep mb-1">Total Biaya (Rp) *</label>
-                <input type="number" name="total_amount" id="totalAmount" min="0" required value="0" class="w-full px-3.5 py-2 rounded-xl bg-white border border-border-delicate text-xs font-bold text-espresso-deep focus:outline-none focus:ring-2 focus:ring-rose-accent"/>
+                <input type="number" name="total_amount" id="totalAmount" min="0" step="1" required value="0" class="no-negative-number w-full px-3.5 py-2 rounded-xl bg-white border border-border-delicate text-xs font-bold text-espresso-deep focus:outline-none focus:ring-2 focus:ring-rose-accent" oninput="sanitizeNonNegativeInt(this, 0)"/>
               </div>
               <div>
                 <label class="block text-xs font-semibold text-espresso-deep mb-1">Status Pembayaran</label>
@@ -521,7 +522,7 @@
               </div>
               <div id="dpContainer">
                 <label class="block text-xs font-semibold text-espresso-deep mb-1">Nominal DP (Rp)</label>
-                <input type="number" name="dp_amount" id="dpAmount" min="0" value="0" class="w-full px-3.5 py-2 rounded-xl bg-white border border-border-delicate text-xs text-espresso-deep focus:outline-none focus:ring-2 focus:ring-rose-accent"/>
+                <input type="number" name="dp_amount" id="dpAmount" min="0" step="1" value="0" class="no-negative-number w-full px-3.5 py-2 rounded-xl bg-white border border-border-delicate text-xs text-espresso-deep focus:outline-none focus:ring-2 focus:ring-rose-accent" oninput="sanitizeNonNegativeInt(this, 0)"/>
               </div>
             </div>
 
@@ -624,6 +625,7 @@
           <div>
             <label class="block text-xs font-semibold text-espresso-deep mb-1" for="modalPickupTime">Jam Pengambilan (WIB)</label>
             <input type="time" name="pickup_time" id="modalPickupTime" class="w-full px-3 py-2.5 rounded-xl bg-surface-cream border border-border-delicate text-xs text-espresso-deep font-semibold focus:outline-none focus:ring-2 focus:ring-rose-accent"/>
+            <p id="modalPickupTimeError" class="hidden text-[10px] text-primary font-semibold mt-1"></p>
           </div>
         </div>
 
@@ -708,6 +710,38 @@
   }
 
   let currentEditingPickupTime = null;
+  let currentEditingPickupDate = null;
+  const pickupTypingState = { create: false, modal: false };
+  const pickupTypingTimers = { create: null, modal: null };
+
+  function preventInvalidNumberKey(e) {
+    if (['-', '+', 'e', 'E', '.', ','].includes(e.key)) {
+      e.preventDefault();
+      return false;
+    }
+    return true;
+  }
+
+  function sanitizeNonNegativeInt(el, minVal = 0) {
+    if (!el) return;
+    const cleaned = String(el.value || '').replace(/[^0-9]/g, '');
+    if (el.value !== cleaned) {
+      el.value = cleaned;
+    }
+    if (cleaned !== '' && Number(cleaned) < minVal) {
+      el.value = String(minVal);
+    }
+  }
+
+  function enforceMinNumber(el, minVal = 1) {
+    if (!el) return;
+    const cleaned = String(el.value || '').replace(/[^0-9]/g, '');
+    if (cleaned === '' || Number(cleaned) < minVal) {
+      el.value = String(minVal);
+    } else {
+      el.value = String(Number(cleaned));
+    }
+  }
 
   function getNowWibParts() {
     const now = new Date();
@@ -752,6 +786,77 @@
     };
   }
 
+  function validatePickupDateAndTime(prefix, resetOnInvalidTime = false) {
+    const dateInput = document.getElementById(`${prefix}PickupDate`);
+    const timeInput = document.getElementById(`${prefix}PickupTime`);
+    const errEl = document.getElementById(`${prefix}PickupTimeError`);
+    if (!dateInput || !timeInput) return true;
+
+    const wib = getNowWibParts();
+
+    if (prefix === 'create') {
+      dateInput.min = wib.dateStr;
+      if (dateInput.value && dateInput.value < wib.dateStr) {
+        dateInput.value = wib.dateStr;
+      }
+    } else {
+      const minDate = (currentEditingPickupDate && currentEditingPickupDate < wib.dateStr)
+        ? currentEditingPickupDate
+        : wib.dateStr;
+      dateInput.min = minDate;
+      if (dateInput.value && dateInput.value < minDate) {
+        dateInput.value = wib.dateStr;
+      }
+    }
+
+    const selectedDate = dateInput.value || wib.dateStr;
+    const isToday = selectedDate === wib.dateStr;
+    const savedParsed = prefix === 'modal' ? parseSavedTime(currentEditingPickupTime) : null;
+    const savedTimeStr = savedParsed ? `${savedParsed.hh}:${savedParsed.mm}` : null;
+    const isUnchangedModalTime = prefix === 'modal'
+      && savedTimeStr !== null
+      && timeInput.value === savedTimeStr
+      && selectedDate === currentEditingPickupDate;
+
+    if (isToday && !isUnchangedModalTime) {
+      let nextHour = wib.hour;
+      let nextMinute = wib.minute + 1;
+      if (nextMinute >= 60) {
+        nextHour += 1;
+        nextMinute = 0;
+      }
+      const minTimeStr = nextHour >= 24
+        ? '23:59'
+        : `${String(nextHour).padStart(2, '0')}:${String(nextMinute).padStart(2, '0')}`;
+
+      timeInput.min = minTimeStr;
+      if (timeInput.value && (nextHour >= 24 || timeInput.value <= wib.timeLabel)) {
+        const msg = `Jam pengambilan hari ini harus setelah pukul ${wib.timeLabel} WIB.`;
+        if (errEl) {
+          errEl.textContent = msg;
+          errEl.classList.remove('hidden');
+        }
+        if (resetOnInvalidTime) {
+          timeInput.value = '';
+          timeInput.setCustomValidity('');
+        } else {
+          timeInput.setCustomValidity(msg);
+          timeInput.reportValidity();
+        }
+        return false;
+      }
+    } else {
+      timeInput.removeAttribute('min');
+    }
+
+    timeInput.setCustomValidity('');
+    if (errEl) {
+      errEl.textContent = '';
+      errEl.classList.add('hidden');
+    }
+    return true;
+  }
+
   function refreshPickupPicker(prefix, preserveValue = null) {
     const dateInput = document.getElementById(`${prefix}PickupDate`);
     const timeInput = document.getElementById(`${prefix}PickupTime`);
@@ -762,27 +867,7 @@
       timeInput.value = parsed ? `${parsed.hh}:${parsed.mm}` : '';
     }
 
-    if (prefix === 'create') {
-      const wib = getNowWibParts();
-      const selectedDate = dateInput.value || wib.dateStr;
-      if (selectedDate === wib.dateStr) {
-        let nextHour = wib.hour;
-        let nextMinute = wib.minute + 1;
-        if (nextMinute >= 60) {
-          nextHour += 1;
-          nextMinute = 0;
-        }
-        if (nextHour >= 24) {
-          timeInput.min = '23:59';
-        } else {
-          timeInput.min = `${String(nextHour).padStart(2, '0')}:${String(nextMinute).padStart(2, '0')}`;
-        }
-      } else {
-        timeInput.removeAttribute('min');
-      }
-    } else {
-      timeInput.removeAttribute('min');
-    }
+    validatePickupDateAndTime(prefix, false);
   }
 
   function openOrderDrawer() {
@@ -833,8 +918,8 @@
   }
 
   function calculateTotal() {
-    const price = Number(document.getElementById('itemPrice').value) || 0;
-    const qty = Number(document.getElementById('itemQuantity').value) || 1;
+    const price = Math.max(0, Number(document.getElementById('itemPrice').value) || 0);
+    const qty = Math.max(1, Number(document.getElementById('itemQuantity').value) || 1);
     const total = price * qty;
     document.getElementById('totalAmount').value = total;
     if (document.getElementById('paymentStatus').value === 'dp') {
@@ -862,7 +947,8 @@
     document.getElementById('updateOrderForm').action = `/admin/pesanan/${order.id}`;
     document.getElementById('modalOrderStatus').value = order.status;
     document.getElementById('modalPaymentStatus').value = order.payment_status;
-    document.getElementById('modalPickupDate').value = order.pickup_or_delivery_date ? order.pickup_or_delivery_date.substring(0, 10) : '';
+    currentEditingPickupDate = order.pickup_or_delivery_date ? order.pickup_or_delivery_date.substring(0, 10) : '';
+    document.getElementById('modalPickupDate').value = currentEditingPickupDate;
     currentEditingPickupTime = order.pickup_time || '';
     refreshPickupPicker('modal', currentEditingPickupTime);
     document.getElementById('modalAssignedFlorist').value = order.assigned_florist_id || '';
@@ -877,7 +963,76 @@
     document.getElementById('updateStatusModal').classList.remove('flex');
   }
 
+  function bindPickupGuards(prefix, formId) {
+    const timeInput = document.getElementById(`${prefix}PickupTime`);
+    const dateInput = document.getElementById(`${prefix}PickupDate`);
+    const form = document.getElementById(formId);
+
+    if (timeInput) {
+      timeInput.addEventListener('keydown', (e) => {
+        if (/^[0-9]$/.test(e.key)) {
+          pickupTypingState[prefix] = true;
+          clearTimeout(pickupTypingTimers[prefix]);
+          pickupTypingTimers[prefix] = setTimeout(() => {
+            pickupTypingState[prefix] = false;
+          }, 1200);
+        } else {
+          pickupTypingState[prefix] = false;
+        }
+      });
+
+      timeInput.addEventListener('input', () => {
+        validatePickupDateAndTime(prefix, false);
+      });
+
+      timeInput.addEventListener('change', () => {
+        if (!pickupTypingState[prefix]) {
+          validatePickupDateAndTime(prefix, true);
+        } else {
+          validatePickupDateAndTime(prefix, false);
+        }
+      });
+
+      timeInput.addEventListener('blur', () => {
+        pickupTypingState[prefix] = false;
+        validatePickupDateAndTime(prefix, true);
+      });
+    }
+
+    if (dateInput) {
+      dateInput.addEventListener('input', () => validatePickupDateAndTime(prefix, true));
+      dateInput.addEventListener('change', () => validatePickupDateAndTime(prefix, true));
+    }
+
+    if (form) {
+      form.addEventListener('submit', (e) => {
+        if (!validatePickupDateAndTime(prefix, false)) {
+          e.preventDefault();
+          timeInput?.focus();
+        }
+      });
+    }
+  }
+
   document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('.no-negative-number').forEach(el => {
+      el.addEventListener('keydown', preventInvalidNumberKey);
+      el.addEventListener('paste', (e) => {
+        const pasted = (e.clipboardData || window.clipboardData).getData('text');
+        if (/[^0-9]/.test(pasted)) {
+          e.preventDefault();
+          const cleaned = pasted.replace(/[^0-9]/g, '');
+          if (cleaned) {
+            el.value = cleaned;
+            el.dispatchEvent(new Event('input', { bubbles: true }));
+          }
+        }
+      });
+    });
+
+    bindPickupGuards('create', 'createOrderForm');
+    bindPickupGuards('modal', 'updateOrderForm');
+
     refreshPickupPicker('create');
     setInterval(function() {
       refreshPickupPicker('create');

@@ -60,11 +60,74 @@ class RequestedFeaturesTest extends TestCase
         $ordersPage->assertStatus(200);
         $ordersPage->assertSee('Fleksibel');
         $ordersPage->assertDontSee('fleksibel WIB');
+        $ordersPage->assertSee('no-negative-number', false);
+        $ordersPage->assertSee('preventInvalidNumberKey', false);
 
         $invoicePage = $this->get("/admin/pesanan/{$order->id}/invoice");
         $invoicePage->assertStatus(200);
         $invoicePage->assertSee('Jam: Fleksibel');
         $invoicePage->assertDontSee('fleksibel WIB');
+    }
+
+    public function test_order_blocks_past_date_and_one_minute_before_now_today_while_allowing_now_and_future_dates(): void
+    {
+        $owner = User::where('role', 'owner')->first() ?? User::factory()->create(['role' => 'owner', 'is_active' => true]);
+        $this->actingAs($owner);
+
+        Carbon::setTestNow(Carbon::create(2026, 12, 8, 14, 0, 0, 'Asia/Jakarta'));
+
+        try {
+            $basePayload = [
+                'customer_name' => 'Test Jam',
+                'customer_phone' => '081234567890',
+                'delivery_method' => 'pickup',
+                'status' => 'diproses',
+                'payment_status' => 'belum_lunas',
+                'total_amount' => 100000,
+                'payment_method' => 'qris',
+                'items' => [
+                    [
+                        'product_name' => 'Buket Mawar',
+                        'price' => 100000,
+                        'quantity' => 1,
+                    ],
+                ],
+            ];
+
+            // 1. Past date (7 Dec) must be rejected
+            $pastDateResp = $this->post('/admin/pesanan', array_merge($basePayload, [
+                'pickup_or_delivery_date' => '2026-12-07',
+                'pickup_time' => '15:00',
+            ]));
+            $pastDateResp->assertSessionHasErrors('pickup_or_delivery_date');
+
+            // 2. Today (8 Dec) at 13:59 (1 minute ago) must be rejected
+            $pastTimeResp = $this->post('/admin/pesanan', array_merge($basePayload, [
+                'pickup_or_delivery_date' => '2026-12-08',
+                'pickup_time' => '13:59',
+            ]));
+            $pastTimeResp->assertSessionHasErrors('pickup_time');
+
+            // 3. Today (8 Dec) at 14:01 (after current time) must be accepted
+            $nowTimeResp = $this->post('/admin/pesanan', array_merge($basePayload, [
+                'customer_name' => 'Test Jam Sekarang',
+                'pickup_or_delivery_date' => '2026-12-08',
+                'pickup_time' => '14:01',
+            ]));
+            $nowTimeResp->assertSessionHasNoErrors();
+            $nowTimeResp->assertRedirect('/admin/pesanan');
+
+            // 4. Future date (9 Dec) with early morning time (06:00) must be accepted freely
+            $futureResp = $this->post('/admin/pesanan', array_merge($basePayload, [
+                'customer_name' => 'Test Tanggal Maju',
+                'pickup_or_delivery_date' => '2026-12-09',
+                'pickup_time' => '06:00',
+            ]));
+            $futureResp->assertSessionHasNoErrors();
+            $futureResp->assertRedirect('/admin/pesanan');
+        } finally {
+            Carbon::setTestNow();
+        }
     }
 
     public function test_order_update_preserves_or_sets_fleksibel_properly(): void

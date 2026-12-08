@@ -1,71 +1,217 @@
 # AYE Bouquet & Gift Pati
 
-Aplikasi web katalog publik dan sistem manajemen toko buket (pesanan, stok bahan baku, produk, kategori, diskon & promo, pengumuman toko, keuangan kas, kelola user, serta rekomendasi AI budget) untuk **AYE Bouquet & Gift — Wedarijaksa, Pati**.
+Website katalog dan sistem manajemen usaha untuk **AYE Bouquet & Gift**, sebuah usaha buket dan hadiah yang berlokasi di Wedarijaksa, Kabupaten Pati, Jawa Tengah.
 
-## Prasyarat
+Proyek ini dikembangkan untuk membantu digitalisasi pengelolaan usaha, mulai dari penyajian informasi produk kepada pelanggan hingga pengelolaan pesanan, persediaan bahan, dan administrasi usaha.
 
-* PHP `^8.3` (ekstensi `pdo_sqlite`, `mbstring`, `openssl`, `fileinfo`)
-* Composer
-* Laravel Herd / Laragon / PHP built-in server (`php artisan serve`)
+## Akses Website
 
-## Cara Menjalankan Proyek Setelah `git clone`
+Website dapat diakses melalui tautan berikut:
 
-1. **Masuk ke folder proyek & install dependensi PHP:**
+- **Website Publik:** [https://aye-bouquet-3.vercel.app/]
+
+Website telah ditempatkan pada server hosting sehingga dapat diakses melalui browser tanpa perlu melakukan instalasi aplikasi secara lokal.
+
+## Fitur Utama
+
+### 1. Halaman Publik
+
+- **Etalase Produk:** Menampilkan katalog produk buket dan hadiah beserta informasi harga, kategori, dan detail produk.
+- **Pencarian dan Filter:** Memudahkan pelanggan menemukan produk berdasarkan nama maupun rentang harga.
+- **Flash Sale:** Menampilkan produk yang sedang mendapatkan penawaran khusus.
+- **Informasi Promosi:** Menampilkan daftar diskon dan promo yang sedang berlaku.
+- **Rekomendasi AI:** Membantu pelanggan menemukan produk berdasarkan anggaran, kategori, dan momen tertentu.
+- **Panduan Pemesanan:** Menyediakan informasi terkait prosedur dan estimasi waktu pemesanan.
+- **Informasi Toko:** Menampilkan informasi kontak, lokasi, dan pengumuman dari pihak usaha.
+- **Integrasi WhatsApp:** Mengarahkan pelanggan untuk melakukan komunikasi dan pemesanan melalui WhatsApp.
+
+### 2. Dashboard Administrator
+
+Sistem administrasi menyediakan fitur pengelolaan usaha dengan pembagian hak akses antara pemilik usaha (*owner*) dan karyawan (*employee*).
+
+| Fitur | Deskripsi |
+|---|---|
+| Dashboard | Menampilkan ringkasan pesanan, omzet, kas, stok bahan yang menipis, dan antrean pesanan terbaru. |
+| Manajemen Pesanan | Mengelola data pesanan, status pesanan, status pembayaran, penanggung jawab florist, dan pencetakan invoice. |
+| Manajemen Produk | Mengelola informasi produk, harga, kategori, variasi, stok produk, dan status ketersediaan. |
+| Manajemen Kategori | Mengelola kategori produk beserta ikon dan urutan tampilannya. |
+| Manajemen Stok Bahan | Mengelola bahan baku, kategori bahan, satuan, serta pencatatan stok masuk dan keluar. |
+| Manajemen Promosi | Mengelola diskon berdasarkan produk, kategori, maupun keseluruhan toko. |
+| Manajemen Keuangan | Mencatat pemasukan dan pengeluaran serta melihat transaksi berdasarkan periode dan metode pembayaran. |
+| Pengumuman Toko | Mengelola informasi promosi, pemberitahuan, dan kondisi operasional toko. |
+| Manajemen Tag | Mengelola tag atau momen yang digunakan untuk mengelompokkan dan mendukung rekomendasi produk. |
+| Manajemen Pengguna | Mengelola akun pemilik usaha dan karyawan beserta status keaktifannya. |
+
+### 3. Teknologi yang Digunakan
+
+- **Backend:** Laravel
+- **Frontend:** Blade Template
+- **Database:** SQLite
+- **AI Integration:** Groq API
+- **Dependency Management:** Composer
+- **Version Control:** Git
+
+### 4. Struktur Sistem
+
+Aplikasi dikembangkan menggunakan arsitektur Model-View-Controller (MVC) yang disediakan oleh Laravel.
+
+Struktur direktori utama:
+
+```text
+aye-bouquet/
+├── app/
+│   ├── Http/
+│   │   └── Controllers/
+│   └── Models/
+├── bootstrap/
+├── config/
+├── database/
+│   ├── migrations/
+│   └── seeders/
+├── public/
+│   ├── images/
+│   └── storage/
+├── resources/
+│   └── views/
+│       ├── admin/
+│       ├── auth/
+│       ├── layouts/
+│       └── public/
+├── routes/
+│   └── web.php
+├── storage/
+├── tests/
+├── .env.example
+├── artisan
+└── composer.json
+```
+
+### 5. Hak Akses Pengguna
+
+| Peran | Hak Akses |
+|---|---|
+| Owner | Memiliki akses ke seluruh fitur administrasi, termasuk pengelolaan pengguna, keuangan, dan promosi. |
+| Employee | Memiliki akses ke fitur operasional seperti dashboard, pesanan, produk, stok bahan, kategori, pengumuman, dan tag. |
+| Customer / Pengunjung | Dapat mengakses katalog produk, promosi, rekomendasi AI, panduan pemesanan, serta informasi toko tanpa login. |
+
+## Menjalankan Source Code Secara Lokal
+
+Bagian ini ditujukan bagi developer yang ingin menjalankan, mempelajari, atau mengembangkan source code aplikasi. Pengguna website yang hanya ingin mengakses layanan tidak perlu mengikuti langkah-langkah ini.
+
+### Prasyarat
+
+- PHP `^8.3`
+- Composer
+- Ekstensi PHP: `pdo_sqlite`, `mbstring`, `openssl`, dan `fileinfo`
+- Laravel Herd, Laragon, atau PHP Built-in Server
+
+### Instalasi
+
+1. Clone repository dan masuk ke direktori proyek.
+
    ```bash
+   git clone <URL_REPOSITORY>
    cd aye-bouquet
+   ```
+
+2. Instal dependensi.
+
+   ```bash
    composer install
    ```
 
-2. **Buat file konfigurasi `.env` & generate application key:**
+3. Salin file konfigurasi dan buat application key.
+
    ```bash
-   # Windows (Command Prompt)
-   copy .env.example .env
-
-   # macOS / Linux / Git Bash
    cp .env.example .env
-
    php artisan key:generate
    ```
 
-3. **Buat file database SQLite kosong:**
+   Untuk Windows Command Prompt, gunakan:
+
+   ```cmd
+   copy .env.example .env
+   ```
+
+4. Buat file database SQLite kosong jika belum tersedia.
+
    ```bash
-   # Windows (Command Prompt)
-   type nul > database\database.sqlite
-
-   # Windows (PowerShell)
-   New-Item -ItemType File -Path database/database.sqlite -Force
-
-   # macOS / Linux / Git Bash
    touch database/database.sqlite
    ```
 
-4. **Jalankan migrasi & seeder data awal (kategori, produk contoh, akun login):**
+5. Jalankan migrasi dan seeder.
+
    ```bash
    php artisan migrate --seed
    ```
 
-5. **Hubungkan folder `storage` ke `public` agar foto produk tampil:**
+6. Hubungkan direktori penyimpanan file publik.
+
    ```bash
    php artisan storage:link
    ```
 
-6. **Jalankan aplikasi:**
-   * Jika memakai **Laravel Herd**: taruh folder `aye-bouquet` di folder `Herd`, lalu buka `http://aye-bouquet.test`.
-   * Jika tanpa Herd: jalankan `php artisan serve`, lalu buka `http://127.0.0.1:8000`.
+7. Jalankan aplikasi.
 
-## Akun Login Bawaan (`/login`)
+   ```bash
+   php artisan serve
+   ```
 
-Setelah menjalankan `php artisan migrate --seed`, Anda dapat login untuk menguji seluruh fitur admin:
+8. Buka aplikasi melalui browser pada alamat:
+
+   ```text
+   http://127.0.0.1:8000
+   ```
+
+### Konfigurasi AI
+
+Fitur rekomendasi AI dan generator deskripsi produk menggunakan integrasi Groq API.
+
+Untuk mengaktifkan layanan AI, tambahkan API key pada file `.env`:
+
+```env
+GROQ_API_KEY=your_api_key
+```
+
+Apabila API key tidak tersedia atau layanan AI tidak dapat digunakan, aplikasi tetap menyediakan mekanisme *fallback* sesuai implementasi yang tersedia.
+
+**Catatan:** API key merupakan informasi rahasia dan tidak boleh dimasukkan ke repository publik.
+
+### Akun Pengujian Lokal
+
+Setelah menjalankan `php artisan migrate --seed`, akun berikut dapat digunakan apabila data akun bawaan masih tersedia pada seeder:
 
 | Peran | Username | Email | Password |
 |---|---|---|---|
-| **Owner** | `yosy` | `owner@ayebouquet.com` | `password` |
-| **Karyawan** | `siti` | `siti@ayebouquet.com` | `password` |
+| Owner | `yosy` | `owner@ayebouquet.com` | `password` |
+| Karyawan | `siti` | `siti@ayebouquet.com` | `password` |
 
-## Catatan Tambahan
+Akun tersebut ditujukan untuk pengujian lokal. Jangan menggunakan kredensial bawaan untuk lingkungan produksi.
 
-* **Fitur AI (Rekomendasi Budget & Deskripsi Produk)**: Untuk memakai API Groq secara live, isi `GROQ_API_KEY=` di file `.env` (minta kunci API dari owner secara terpisah, jangan di-commit ke GitHub). Jika kosong, fitur tetap berjalan dengan fallback.
-* **Menjalankan Automated Test**:
-  ```bash
-  php artisan test
-  ```
+### Menjalankan Automated Test
+
+Untuk menjalankan pengujian otomatis aplikasi:
+
+```bash
+php artisan test
+```
+
+## Pengembang
+
+**Kelompok 3 – Praktikum Pemrograman Web dan Aplikasi**
+
+| Nama | NRP | Peran |
+|---|---|---|
+| Deni Andriansyah | 2424600042 | Team Leader |
+| M. Reza Dwi Saputra | 2424600031 | Developer |
+| Dewangga Ado Saputra | 2424600039 | Developer |
+
+**Mitra:** AYE Bouquet & Gift Pati
+
+**Pemilik Usaha:** Ananda Yosy Dea Kartika
+
+**Lokasi:** Ds. Sukoharjo Ngulaan, Kec. Wedarijaksa, Kab. Pati, Jawa Tengah.
+
+---
+
+Dikembangkan sebagai bagian dari proyek Praktikum Pemrograman Web dan Aplikasi.

@@ -59,7 +59,7 @@ class OrderController extends Controller
             'customer_phone' => 'required|string|max:50',
             'customer_address' => 'nullable|string',
             'delivery_method' => 'required|in:pickup,delivery',
-            'pickup_or_delivery_date' => 'required|date',
+            'pickup_or_delivery_date' => 'required|date|after_or_equal:' . $todayWib,
             'pickup_time' => 'nullable|string|max:20',
             'greeting_card' => 'nullable|string',
             'notes' => 'nullable|string',
@@ -213,6 +213,46 @@ class OrderController extends Controller
         if (array_key_exists('pickup_time', $validated)) {
             $pickupTime = trim((string) ($validated['pickup_time'] ?? ''));
             $validated['pickup_time'] = $pickupTime !== '' ? $pickupTime : 'fleksibel';
+        }
+
+        $nowWib = Carbon::now('Asia/Jakarta');
+        $todayWib = $nowWib->toDateString();
+
+        $effectiveDate = !empty($validated['pickup_or_delivery_date'])
+            ? Carbon::parse($validated['pickup_or_delivery_date'], 'Asia/Jakarta')->toDateString()
+            : ($order->pickup_or_delivery_date ? $order->pickup_or_delivery_date->toDateString() : $todayWib);
+
+        $originalDate = $order->pickup_or_delivery_date ? $order->pickup_or_delivery_date->toDateString() : null;
+        if (!empty($validated['pickup_or_delivery_date']) && $effectiveDate !== $originalDate && $effectiveDate < $todayWib) {
+            return back()
+                ->withInput()
+                ->withErrors([
+                    'pickup_or_delivery_date' => 'Tanggal pengambilan tidak boleh memilih tanggal yang sudah lewat.',
+                ]);
+        }
+
+        $effectiveTime = $validated['pickup_time'] ?? $order->pickup_time;
+        if (
+            array_key_exists('pickup_time', $validated)
+            && $effectiveTime
+            && strtolower(trim($effectiveTime)) !== 'fleksibel'
+            && $effectiveDate === $todayWib
+            && ($effectiveTime !== $order->pickup_time || $effectiveDate !== $originalDate)
+        ) {
+            if (preg_match('/^(\d{1,2}):(\d{2})/', trim($effectiveTime), $matches)) {
+                $selectedTime = Carbon::createFromFormat(
+                    'Y-m-d H:i',
+                    sprintf('%s %02d:%02d', $effectiveDate, (int) $matches[1], (int) $matches[2]),
+                    'Asia/Jakarta'
+                );
+                if ($selectedTime->lte($nowWib)) {
+                    return back()
+                        ->withInput()
+                        ->withErrors([
+                            'pickup_time' => "Jam pengambilan untuk hari ini harus setelah pukul {$nowWib->format('H:i')} WIB.",
+                        ]);
+                }
+            }
         }
 
         $prevPaymentStatus = $order->payment_status;
