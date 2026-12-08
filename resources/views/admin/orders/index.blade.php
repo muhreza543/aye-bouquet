@@ -3,7 +3,7 @@
 @section('title', 'Manajemen Pesanan - AYE Bouquet & Gift Pati')
 
 @section('content')
-<div class="px-8 py-6 max-w-7xl mx-auto w-full space-y-6">
+<div class="px-4 sm:px-8 py-6 max-w-7xl mx-auto w-full space-y-6">
 
   <!-- Header & Actions -->
   <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -185,7 +185,7 @@
         <tbody class="divide-y divide-border-delicate">
           @forelse($orders as $order)
             <tr class="hover:bg-surface-cream/30 transition-colors">
-              <td class="py-4 px-4 font-mono font-bold text-espresso-deep">
+              <td class="py-4 px-4 font-bold text-espresso-deep">
                 <a href="{{ route('admin.orders.invoice', $order->id) }}" target="_blank" class="hover:text-primary hover:underline">
                   {{ $order->order_number }}
                 </a>
@@ -195,7 +195,7 @@
               <td class="py-4 px-4">
                 <div class="font-bold text-espresso-deep">{{ $order->customer_name }}</div>
                 <div class="text-sand-neutral flex items-center gap-1 mt-0.5">
-                  <span class="font-mono text-xs">{{ $order->customer_phone }}</span>
+                  <span class="text-xs">{{ $order->customer_phone }}</span>
                 </div>
                 @php
                   $cleanPhone = preg_replace('/[^0-9]/', '', $order->customer_phone);
@@ -585,20 +585,28 @@
 
           <div class="space-y-3">
             <div>
-              <label class="block text-xs font-semibold text-espresso-deep mb-1">Pilih Produk Buket *</label>
-              <select id="productSelect" onchange="autoFillProduct(this)" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-border-delicate text-xs text-espresso-deep focus:outline-none focus:ring-2 focus:ring-rose-accent mb-2">
+              <div class="flex items-center justify-between mb-1">
+                <label class="block text-xs font-semibold text-espresso-deep">Pilih Produk Buket *</label>
+                <button type="button" id="toggleCustomProductBtn" onclick="switchToCustomProductMode()" class="text-[11px] font-bold text-primary hover:underline cursor-pointer">
+                  + Input Custom Manual
+                </button>
+              </div>
+              <select id="productSelect" required onchange="autoFillProduct(this)" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-border-delicate text-xs text-espresso-deep focus:outline-none focus:ring-2 focus:ring-rose-accent">
                 <option value="">Pilih dari katalog produk...</option>
                 @foreach($products as $p)
                   <option value="{{ $p->id }}" data-name="{{ $p->name }}" data-price="{{ $p->price }}">{{ $p->name }} - {{ $p->formatted_price }}</option>
                 @endforeach
+                <option value="__custom__" data-name="" data-price="">+ Pesanan Buket Custom (Input Nama &amp; Harga Manual)</option>
               </select>
               <input type="hidden" name="items[0][product_id]" id="itemProductId" value=""/>
-              <div class="grid grid-cols-3 gap-2">
+              <div id="customProductFields" class="hidden grid grid-cols-3 gap-2 mt-2">
                 <div class="col-span-2">
-                  <input type="text" name="items[0][product_name]" id="itemProductName" required placeholder="Nama buket / item kado" class="w-full px-3 py-2 rounded-xl bg-white border border-border-delicate text-xs text-espresso-deep"/>
+                  <label class="block text-[11px] text-sand-neutral mb-0.5">Nama Buket Custom *</label>
+                  <input type="text" name="items[0][product_name]" id="itemProductName" placeholder="Nama buket / item custom" class="w-full px-3 py-2 rounded-xl bg-white border border-border-delicate text-xs text-espresso-deep"/>
                 </div>
                 <div>
-                  <input type="number" name="items[0][price]" id="itemPrice" min="0" step="1" required placeholder="Harga Satuan (Rp)" class="no-negative-number w-full px-3 py-2 rounded-xl bg-white border border-border-delicate text-xs text-espresso-deep" oninput="sanitizeNonNegativeInt(this, 0); calculateTotal()"/>
+                  <label class="block text-[11px] text-sand-neutral mb-0.5">Harga Satuan (Rp) *</label>
+                  <input type="number" name="items[0][price]" id="itemPrice" min="0" step="1" placeholder="Harga (Rp)" class="no-negative-number w-full px-3 py-2 rounded-xl bg-white border border-border-delicate text-xs text-espresso-deep" oninput="sanitizeNonNegativeInt(this, 0); calculateTotal()"/>
                 </div>
               </div>
               <div class="grid grid-cols-3 gap-2 mt-2">
@@ -1327,12 +1335,51 @@
     }, 520);
   }
 
+  function switchToCustomProductMode() {
+    const sel = document.getElementById('productSelect');
+    if (sel) {
+      sel.value = '__custom__';
+      sel.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+  }
+
   function autoFillProduct(sel) {
     const opt = sel.options[sel.selectedIndex];
-    if (opt && opt.value) {
-      document.getElementById('itemProductId').value = opt.value;
-      document.getElementById('itemProductName').value = opt.getAttribute('data-name');
-      document.getElementById('itemPrice').value = opt.getAttribute('data-price');
+    const customFields = document.getElementById('customProductFields');
+    const idInput = document.getElementById('itemProductId');
+    const nameInput = document.getElementById('itemProductName');
+    const priceInput = document.getElementById('itemPrice');
+    const toggleBtn = document.getElementById('toggleCustomProductBtn');
+
+    if (opt && opt.value === '__custom__') {
+      idInput.value = '';
+      if (customFields && customFields.classList.contains('hidden')) {
+        nameInput.value = '';
+        priceInput.value = '';
+      }
+      customFields?.classList.remove('hidden');
+      if (nameInput) nameInput.required = true;
+      if (priceInput) priceInput.required = true;
+      if (toggleBtn) toggleBtn.classList.add('hidden');
+      nameInput?.focus();
+      calculateTotal();
+    } else if (opt && opt.value) {
+      idInput.value = opt.value;
+      nameInput.value = opt.getAttribute('data-name') || '';
+      priceInput.value = opt.getAttribute('data-price') || 0;
+      customFields?.classList.add('hidden');
+      if (nameInput) nameInput.required = false;
+      if (priceInput) priceInput.required = false;
+      if (toggleBtn) toggleBtn.classList.remove('hidden');
+      calculateTotal();
+    } else {
+      idInput.value = '';
+      nameInput.value = '';
+      priceInput.value = '';
+      customFields?.classList.add('hidden');
+      if (nameInput) nameInput.required = false;
+      if (priceInput) priceInput.required = false;
+      if (toggleBtn) toggleBtn.classList.remove('hidden');
       calculateTotal();
     }
   }

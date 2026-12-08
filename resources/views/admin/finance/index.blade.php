@@ -3,7 +3,7 @@
 @section('title', 'Keuangan & Mutasi Kas - AYE Bouquet & Gift Pati')
 
 @section('content')
-<div class="px-8 py-6 max-w-7xl mx-auto w-full space-y-6">
+<div class="px-4 sm:px-8 py-6 max-w-7xl mx-auto w-full space-y-6">
 
   <!-- Header & Actions -->
   <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -202,7 +202,7 @@
             <tr class="hover:bg-surface-cream/30 transition-colors">
               <td class="py-3.5 px-4">
                 <span class="font-bold text-espresso-deep">{{ \Carbon\Carbon::parse($trx->transaction_date)->format('d M Y') }}</span>
-                <span class="block text-[11px] text-sand-neutral font-mono">{{ $trx->reference_number ?: '-' }}</span>
+                <span class="block text-[11px] text-sand-neutral">{{ $trx->reference_number ?: '-' }}</span>
               </td>
 
               <td class="py-3.5 px-4">

@@ -3,7 +3,7 @@
 @section('title', 'Kelola Diskon & Flash Sale Produk - AYE Bouquet & Gift Pati')
 
 @section('content')
-<div class="px-8 py-6 max-w-7xl mx-auto w-full space-y-6">
+<div class="px-4 sm:px-8 py-6 max-w-7xl mx-auto w-full space-y-6">
 
   <!-- Header -->
   <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -161,7 +161,7 @@
             <tr class="hover:bg-surface-cream/30 transition-colors {{ !$isOngoing ? 'opacity-60 bg-surface-cream/10' : '' }}">
               <td class="py-3.5 px-4">
                 <div class="font-bold text-espresso-deep text-sm">{{ $promo->title }}</div>
-                <span class="font-mono text-[11px] text-sand-neutral">{{ $promo->code }}</span>
+                <span class="text-[11px] text-sand-neutral">{{ $promo->code }}</span>
               </td>
 
               <td class="py-3.5 px-4">

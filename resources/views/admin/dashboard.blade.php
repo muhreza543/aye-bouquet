@@ -3,7 +3,7 @@
 @section('title', 'Dashboard Pengelola - AYE Bouquet & Gift Pati')
 
 @section('content')
-<div class="px-4 sm:px-8 max-w-7xl mx-auto w-full space-y-7">
+<div class="px-4 sm:px-8 py-6 max-w-7xl mx-auto w-full space-y-6">
 
   <!-- 1. Header Welcome & Luxury Toko Showcase Banner -->
   <section class="bg-surface-elevated rounded-3xl border border-border-delicate p-6 lg:p-7 shadow-sm relative overflow-hidden luxe-card">
@@ -39,7 +39,7 @@
               Semangat Bekerja, <span class="text-primary italic">{{ auth()->user()->name }}</span>!
             @endif
           </h1>
-          <p class="text-xs sm:text-sm text-sand-neutral mt-1.5 max-w-2xl leading-relaxed">
+          <p class="text-xs sm:text-sm text-sand-neutral mt-1.5 max-w-2xl leading-relaxed text-justify">
             @if(auth()->user()->role === 'owner')
               Pusat kendali operasional buket pesanan, etalase koleksi pilihan, ketersediaan stok bahan florist, dan rekap keuangan toko Anda.
             @else
@@ -345,7 +345,7 @@
           <tbody class="divide-y divide-border-delicate">
             @forelse($recentOrders as $order)
               <tr class="hover:bg-surface-cream/50 transition-colors group">
-                <td class="py-3 px-3 font-mono font-bold text-espresso-deep">
+                <td class="py-3 px-3 font-bold text-espresso-deep">
                   <a href="{{ route('admin.orders.invoice', $order->id) }}" target="_blank" class="hover:text-primary hover:underline">
                     {{ $order->order_number }}
                   </a>

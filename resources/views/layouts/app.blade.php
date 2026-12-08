@@ -150,7 +150,7 @@
     .animate-delay-200 { animation-delay: 300ms; }
     .animate-delay-300 { animation-delay: 450ms; }
 
-    /* Artisanal Smooth Stagger & Scroll-Reveal System (Halus, Tidak Membuat Layar Kosong saat Lompat Anchor) */
+    /* Artisanal Smooth Stagger & Scroll-Reveal System (Pop-up Item Bergerak Satu-Satu & Tenang) */
     .scroll-reveal,
     .stagger-item,
     .stagger-container article,
@@ -159,8 +159,8 @@
     .reveal-card,
     .promo-card {
       opacity: 0;
-      transform: translateY(22px);
-      transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1), transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+      transform: translateY(34px) scale(0.985);
+      transition: opacity 1.25s cubic-bezier(0.16, 1, 0.3, 1), transform 1.25s cubic-bezier(0.16, 1, 0.3, 1);
       will-change: opacity, transform;
     }
     .scroll-reveal.is-revealed,
@@ -173,7 +173,7 @@
     article.is-revealed,
     a.category-pill.is-revealed {
       opacity: 1;
-      transform: translateY(0);
+      transform: translateY(0) scale(1);
     }
     @keyframes shimmerBeam {
       0% { background-position: -200% 0; }
@@ -406,7 +406,7 @@
 
   <!-- Footer -->
   <footer id="kontak-lokasi" class="w-full bg-surface-ivory border-t border-border-delicate pt-12 pb-10 mt-12">
-    <div class="max-w-7xl mx-auto px-6 lg:px-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12">
       <!-- Pastikan induk menggunakan lg:grid-cols-12 (4 + 2 + 3 + 3 = 12 kolom sejajar) -->
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-8 mb-10">
         <!-- Kolom 1: Toko Brand Info (4/12) -->
@@ -418,7 +418,7 @@
               <p class="text-[11px] text-sand-neutral uppercase tracking-wider">Toko Buket Pati, Jawa Tengah</p>
             </div>
           </div>
-          <p class="text-xs text-sand-neutral leading-relaxed">
+          <p class="text-xs text-sand-neutral leading-relaxed text-justify">
             Toko buket di Sukoharjo Ngulaan, Wedarijaksa, Pati. Menghadirkan buket satin awet selamanya, bunga artificial pastel, buket snack manis, buket uang rapi, dan buket kupu-kupu bercahaya LED.
           </p>
           <div class="flex items-center gap-2 pt-1">
@@ -442,17 +442,17 @@
         <div class="flex flex-col gap-2.5 lg:col-span-3">
           <h4 class="font-serif text-sm font-bold text-espresso-deep mb-0.5">Layanan Pengambilan</h4>
           <div class="flex items-start gap-2 text-xs text-sand-neutral">
-            <span class="material-symbols-outlined text-sage-accent text-[16px] mt-0.5">schedule</span>
-            <div>
+            <span class="material-symbols-outlined text-sage-accent text-[16px] mt-0.5 shrink-0">schedule</span>
+            <div class="flex-1 min-w-0">
               <p class="font-semibold text-espresso-deep">Jam Operasional:</p>
               <p class="leading-relaxed"><span>Buka Setiap Hari</span><br/><span>Jam 08.00 – 20.00 WIB</span></p>
             </div>
           </div>
           <div class="flex items-start gap-2 text-xs text-sand-neutral">
-            <span class="material-symbols-outlined text-sage-accent text-[16px] mt-0.5">storefront</span>
-            <div>
+            <span class="material-symbols-outlined text-sage-accent text-[16px] mt-0.5 shrink-0">storefront</span>
+            <div class="flex-1 min-w-0">
               <p class="font-semibold text-espresso-deep">Pengambilan di Toko:</p>
-              <p class="leading-relaxed">Ds. Sukoharjo Ngulaan, Wedarijaksa, Pati.</p>
+              <p class="leading-relaxed text-justify">Ds. Sukoharjo Ngulaan, Wedarijaksa, Pati.</p>
             </div>
           </div>
         </div>
@@ -461,10 +461,10 @@
         <div class="flex flex-col gap-2.5 lg:col-span-3">
           <h4 class="font-serif text-sm font-bold text-espresso-deep mb-0.5">Alamat Toko Resmi</h4>
           <div class="flex items-start gap-2 text-xs text-sand-neutral">
-            <span class="material-symbols-outlined text-primary text-[16px] mt-0.5">location_on</span>
-            <div>
-              <p class="font-semibold text-espresso-deep">Toko AYE Bouquet & Gift</p>
-              <p class="leading-relaxed">Ds. Sukoharjo Ngulaan RT 02/03, Kec. Wedarijaksa, Kabupaten Pati, Jawa Tengah 59152</p>
+            <span class="material-symbols-outlined text-primary text-[16px] mt-0.5 shrink-0">location_on</span>
+            <div class="flex-1 min-w-0">
+              <p class="font-semibold text-espresso-deep">Toko AYE Bouquet &amp; Gift</p>
+              <p class="leading-relaxed text-justify">Ds. Sukoharjo Ngulaan RT 02/03, Kec. Wedarijaksa, Kabupaten Pati, Jawa Tengah 59152</p>
             </div>
           </div>
         </div>
@@ -624,61 +624,56 @@
     }
   </script>
 
-  <!-- LUXURY SCROLL REVEAL ENGINE -->
+  <!-- LUXURY SEQUENTIAL POP-UP SCROLL REVEAL ENGINE (Bergerak Satu Per Satu Saat Masuk Layar) -->
   <script>
     document.addEventListener('DOMContentLoaded', function() {
       const revealSelector = '.scroll-reveal, .stagger-container > article, #katalog-produk article, #flash-sale-section article, .reveal-card, .promo-card';
       const itemsToReveal = Array.from(document.querySelectorAll(revealSelector));
 
-      function revealElement(el, delay = 0) {
-        if (el.classList.contains('is-revealed')) return;
-        setTimeout(() => {
-          el.classList.add('is-revealed');
-        }, delay);
+      const revealQueue = [];
+      let queueTimer = null;
+
+      function drainQueue() {
+        if (revealQueue.length === 0) {
+          queueTimer = null;
+          return;
+        }
+        const nextEl = revealQueue.shift();
+        if (nextEl && !nextEl.classList.contains('is-revealed')) {
+          nextEl.classList.add('is-revealed');
+        }
+        queueTimer = setTimeout(drainQueue, 220);
       }
 
-      function revealVisibleNow() {
-        const vh = window.innerHeight || document.documentElement.clientHeight;
-        let visibleIdx = 0;
-        itemsToReveal.forEach(el => {
-          if (el.classList.contains('is-revealed')) return;
-          const rect = el.getBoundingClientRect();
-          if (rect.top < vh + 90 && rect.bottom > -40) {
-            revealElement(el, Math.min(visibleIdx, 5) * 85);
-            visibleIdx++;
-          }
-        });
+      function enqueueReveal(el) {
+        if (el.dataset.queued === '1' || el.classList.contains('is-revealed')) return;
+        el.dataset.queued = '1';
+        revealQueue.push(el);
+        if (!queueTimer) {
+          queueTimer = setTimeout(drainQueue, 40);
+        }
       }
 
       if ('IntersectionObserver' in window) {
         const cardObserver = new IntersectionObserver((entries, obs) => {
-          entries.forEach(entry => {
-            if (entry.isIntersecting) {
-              const el = entry.target;
-              const parent = el.parentElement;
-              let delay = 0;
-              if (parent) {
-                const siblings = Array.from(parent.children).filter(child => child.classList.contains('scroll-reveal') || child.tagName === el.tagName);
-                const index = siblings.indexOf(el);
-                if (index >= 0) {
-                  delay = (index % 4) * 95;
-                }
-              }
-              revealElement(el, delay);
-              obs.unobserve(el);
-            }
+          const intersecting = entries
+            .filter(e => e.isIntersecting)
+            .sort((a, b) => {
+              const ra = a.boundingClientRect;
+              const rb = b.boundingClientRect;
+              return Math.abs(ra.top - rb.top) > 12 ? ra.top - rb.top : ra.left - rb.left;
+            });
+
+          intersecting.forEach(entry => {
+            enqueueReveal(entry.target);
+            obs.unobserve(entry.target);
           });
         }, {
-          threshold: 0.01,
-          rootMargin: '80px 0px 80px 0px'
+          threshold: 0.04,
+          rootMargin: '0px 0px -15px 0px'
         });
 
         itemsToReveal.forEach(el => cardObserver.observe(el));
-
-        // Pastikan jump/scrollIntoView/hashchange selalu memicu reveal tanpa layar blank
-        window.addEventListener('scroll', revealVisibleNow, { passive: true });
-        window.addEventListener('hashchange', () => setTimeout(revealVisibleNow, 80));
-        requestAnimationFrame(revealVisibleNow);
       } else {
         itemsToReveal.forEach(el => el.classList.add('is-revealed'));
       }

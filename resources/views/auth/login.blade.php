@@ -116,22 +116,22 @@
       }
     }
     .animate-login-card {
-      animation: loginCardFloat 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+      animation: loginCardFloat 1.05s cubic-bezier(0.16, 1, 0.3, 1) both;
     }
     .animate-login-stagger-1 {
-      animation: loginItemFade 0.4s cubic-bezier(0.16, 1, 0.3, 1) 0.05s both;
+      animation: loginItemFade 0.95s cubic-bezier(0.16, 1, 0.3, 1) 0.15s both;
     }
     .animate-login-stagger-2 {
-      animation: loginItemFade 0.4s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both;
+      animation: loginItemFade 0.95s cubic-bezier(0.16, 1, 0.3, 1) 0.35s both;
     }
     .animate-login-stagger-3 {
-      animation: loginItemFade 0.4s cubic-bezier(0.16, 1, 0.3, 1) 0.15s both;
+      animation: loginItemFade 0.95s cubic-bezier(0.16, 1, 0.3, 1) 0.55s both;
     }
     .animate-login-stagger-4 {
-      animation: loginItemFade 0.4s cubic-bezier(0.16, 1, 0.3, 1) 0.2s both;
+      animation: loginItemFade 0.95s cubic-bezier(0.16, 1, 0.3, 1) 0.75s both;
     }
     .animate-login-stagger-5 {
-      animation: loginItemFade 0.4s cubic-bezier(0.16, 1, 0.3, 1) 0.25s both;
+      animation: loginItemFade 0.95s cubic-bezier(0.16, 1, 0.3, 1) 0.95s both;
     }
   </style>
 

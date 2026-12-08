@@ -3,7 +3,7 @@
 @section('title', 'Manajemen Tag Produk - AYE Bouquet & Gift Pati')
 
 @section('content')
-<div class="px-8 py-6 max-w-7xl mx-auto w-full space-y-6">
+<div class="px-4 sm:px-8 py-6 max-w-7xl mx-auto w-full space-y-6">
 
   <!-- Header -->
   <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -156,7 +156,7 @@
                 </div>
               </td>
 
-              <td class="py-3.5 px-4 font-mono text-sand-neutral">
+              <td class="py-3.5 px-4 text-sand-neutral">
                 {{ $tag->slug }}
               </td>
 

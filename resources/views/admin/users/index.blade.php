@@ -27,7 +27,7 @@
   }
 </style>
 
-<div class="px-8 py-6 max-w-7xl mx-auto w-full space-y-6">
+<div class="px-4 sm:px-8 py-6 max-w-7xl mx-auto w-full space-y-6">
 
   <!-- Header -->
   <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -443,10 +443,10 @@
               <span class="material-symbols-outlined text-[16px]">check_circle</span>
               <span>Kata Sandi Asli Terbuka</span>
             </span>
-            <span id="revealCountdown" class="text-[11px] font-mono text-emerald-700 font-semibold">Tutup dalam 25d</span>
+            <span id="revealCountdown" class="text-[11px] text-emerald-700 font-semibold">Tutup dalam 25d</span>
           </div>
-          <div class="flex items-center justify-between gap-2 bg-white px-3.5 py-2.5 rounded-xl border border-emerald-200/80 shadow-2xs">
-            <span id="revealedPasswordText" class="font-mono text-base font-bold text-espresso-deep tracking-wider select-all"></span>
+          <div class="flex items-center justify-between gap-2 bg-[#FCF7F0] px-3.5 py-2.5 rounded-xl border border-emerald-200/80 shadow-2xs">
+            <span id="revealedPasswordText" class="text-base font-bold text-espresso-deep tracking-wider select-all"></span>
             <button type="button" onclick="copyRevealedPassword()" id="btnCopyPassword" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs cursor-pointer transition-colors shrink-0">
               <span class="material-symbols-outlined text-[14px]">content_copy</span>
               <span id="copyBtnLabel">Salin</span>

@@ -91,15 +91,15 @@
     .animate-delay-200 { animation-delay: 200ms; }
     .animate-delay-300 { animation-delay: 300ms; }
 
-    /* Admin Artisanal Scroll-Reveal & Staggered Animations (Konsisten di seluruh halaman admin) */
+    /* Admin Artisanal Scroll-Reveal & Staggered Animations (Bergantian Satu-Satu di Owner & Karyawan) */
     .stagger-item,
     .luxe-card,
     .scroll-reveal,
     tbody tr {
       opacity: 0;
-      transform: translateY(14px);
-      transition: opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1),
-                  transform 0.45s cubic-bezier(0.16, 1, 0.3, 1),
+      transform: translateY(34px) scale(0.985);
+      transition: opacity 1.25s cubic-bezier(0.16, 1, 0.3, 1),
+                  transform 1.25s cubic-bezier(0.16, 1, 0.3, 1),
                   box-shadow 0.35s cubic-bezier(0.16, 1, 0.3, 1),
                   border-color 0.25s ease,
                   background-color 0.25s ease !important;
@@ -110,7 +110,7 @@
     .scroll-reveal.is-revealed,
     tbody tr.is-revealed {
       opacity: 1;
-      transform: translateY(0);
+      transform: translateY(0) scale(1);
     }
     .luxe-card.is-revealed:hover {
       transform: translateY(-4px);
@@ -444,11 +444,6 @@
           <span class="text-xs truncate">Kategori Produk</span>
         </a>
 
-        <a href="{{ route('admin.tags.index') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition-all {{ request()->routeIs('admin.tags.*') ? 'bg-blush-soft text-primary font-bold shadow-sm' : 'text-on-surface-variant hover:bg-surface-cream hover:text-espresso-deep' }}">
-          <span class="material-symbols-outlined text-[19px] shrink-0">sell</span>
-          <span class="text-xs truncate">Tag &amp; Momen Buket</span>
-        </a>
-
         <a href="{{ route('admin.announcements.index') }}" class="flex items-center justify-between px-3.5 py-2.5 rounded-xl transition-all {{ request()->routeIs('admin.announcements.*') ? 'bg-blush-soft text-primary font-bold shadow-sm' : 'text-on-surface-variant hover:bg-surface-cream hover:text-espresso-deep' }}">
           <div class="flex items-center gap-3 min-w-0">
             <span class="material-symbols-outlined text-[19px] shrink-0">campaign</span>
@@ -716,7 +711,7 @@
       <div>
         <h3 class="font-serif text-lg font-bold text-espresso-deep">Peringatan Keamanan Sesi</h3>
         <p class="text-xs text-sand-neutral mt-1 leading-relaxed">
-          Tidak ada aktivitas terdeteksi. Sesi pengelola Anda akan otomatis keluar dalam <span id="idleCountdownSec" class="font-bold text-primary font-mono text-sm">30</span> detik demi menjaga keamanan data toko.
+          Tidak ada aktivitas terdeteksi. Sesi pengelola Anda akan otomatis keluar dalam <span id="idleCountdownSec" class="font-bold text-primary text-sm">30</span> detik demi menjaga keamanan data toko.
         </p>
       </div>
       <div class="flex items-center gap-2 pt-2">
@@ -863,62 +858,53 @@
     });
   </script>
 
-  <!-- ADMIN ARTISANAL SCROLL REVEAL & UNIVERSAL ATELIER SELECT ENGINE -->
+  <!-- ADMIN ARTISANAL SEQUENTIAL POP-UP REVEAL & UNIVERSAL ATELIER SELECT ENGINE -->
   <script>
     document.addEventListener('DOMContentLoaded', function() {
-      const cardSelector = '.luxe-card, .stagger-item, .scroll-reveal';
-      const cards = Array.from(document.querySelectorAll(cardSelector));
+      const revealEls = Array.from(document.querySelectorAll('.luxe-card, .stagger-item, .scroll-reveal, table tbody tr'));
+      const adminQueue = [];
+      let adminTimer = null;
 
-      function revealVisibleAdmin() {
-        const vh = window.innerHeight || document.documentElement.clientHeight;
-        let idx = 0;
-        cards.forEach(el => {
-          if (el.classList.contains('hidden') || el.classList.contains('is-revealed')) return;
-          const rect = el.getBoundingClientRect();
-          if (rect.top < vh + 80) {
-            setTimeout(() => el.classList.add('is-revealed'), Math.min(idx, 5) * 45);
-            idx++;
-          }
-        });
-        document.querySelectorAll('table tbody tr').forEach((row, i) => {
-          if (!row.classList.contains('is-revealed')) {
-            setTimeout(() => row.classList.add('is-revealed'), Math.min(i, 8) * 40);
-          }
-        });
+      function drainAdminQueue() {
+        if (adminQueue.length === 0) {
+          adminTimer = null;
+          return;
+        }
+        const el = adminQueue.shift();
+        if (el && !el.classList.contains('hidden') && !el.classList.contains('is-revealed')) {
+          el.classList.add('is-revealed');
+        }
+        adminTimer = setTimeout(drainAdminQueue, 220);
+      }
+
+      function enqueueAdmin(el) {
+        if (el.classList.contains('hidden') || el.dataset.queued === '1' || el.classList.contains('is-revealed')) return;
+        el.dataset.queued = '1';
+        adminQueue.push(el);
+        if (!adminTimer) {
+          adminTimer = setTimeout(drainAdminQueue, 35);
+        }
       }
 
       if (!('IntersectionObserver' in window)) {
-        document.querySelectorAll('.luxe-card, tbody tr, .stagger-item, .scroll-reveal').forEach(el => {
-          el.classList.add('is-revealed');
-        });
+        revealEls.forEach(el => el.classList.add('is-revealed'));
       } else {
-        const cardObserver = new IntersectionObserver((entries, observer) => {
-          entries.forEach(entry => {
-            if (entry.isIntersecting) {
-              const el = entry.target;
-              if (el.classList.contains('hidden')) return;
-              el.classList.add('is-revealed');
-              observer.unobserve(el);
-            }
+        const adminObserver = new IntersectionObserver((entries, observer) => {
+          const visible = entries
+            .filter(e => e.isIntersecting && !e.target.classList.contains('hidden'))
+            .sort((a, b) => {
+              const ra = a.boundingClientRect;
+              const rb = b.boundingClientRect;
+              return Math.abs(ra.top - rb.top) > 12 ? ra.top - rb.top : ra.left - rb.left;
+            });
+
+          visible.forEach(entry => {
+            enqueueAdmin(entry.target);
+            observer.unobserve(entry.target);
           });
-        }, { threshold: 0.01, rootMargin: '80px 0px 80px 0px' });
+        }, { threshold: 0.04, rootMargin: '0px 0px -10px 0px' });
 
-        cards.forEach(el => cardObserver.observe(el));
-
-        const tableObserver = new IntersectionObserver((entries, observer) => {
-          entries.forEach(entry => {
-            if (entry.isIntersecting) {
-              entry.target.querySelectorAll('tbody tr').forEach((row, i) => {
-                setTimeout(() => row.classList.add('is-revealed'), Math.min(i, 8) * 45);
-              });
-              observer.unobserve(entry.target);
-            }
-          });
-        }, { threshold: 0.01, rootMargin: '80px 0px 80px 0px' });
-
-        document.querySelectorAll('table').forEach(t => tableObserver.observe(t));
-        window.addEventListener('scroll', revealVisibleAdmin, { passive: true });
-        requestAnimationFrame(revealVisibleAdmin);
+        revealEls.forEach(el => adminObserver.observe(el));
       }
 
       if (typeof window.initLuxeSelects === 'function') {
@@ -974,15 +960,25 @@
       }
 
       function inferSelectTitle(sel) {
-        const wrapper = sel.closest('div');
-        if (wrapper) {
-          const lbl = wrapper.querySelector('label');
+        if (sel.getAttribute('data-luxe-title')) return sel.getAttribute('data-luxe-title');
+        const luxeWrap = sel.closest('.luxe-select-wrapper');
+        let container = luxeWrap ? luxeWrap.parentElement : sel.parentElement;
+        for (let depth = 0; depth < 2 && container; depth++) {
+          const lbl = container.querySelector(':scope > label, :scope > div > label');
           if (lbl) {
-            return lbl.textContent.replace(/\*/g, '').replace(/\(Opsional\)/gi, '').trim();
+            const raw = lbl.textContent.replace(/\*/g, '').replace(/\(Opsional\)/gi, '').replace(/\s+/g, ' ').trim();
+            if (raw) {
+              return /^pilih\b/i.test(raw) ? raw : 'Pilih ' + raw;
+            }
           }
+          container = container.parentElement;
         }
         if (sel.getAttribute('title')) return sel.getAttribute('title');
         if (sel.getAttribute('aria-label')) return sel.getAttribute('aria-label');
+        const firstOpt = sel.options[0]?.textContent?.replace(/^--\s*|\s*--$/g, '').trim();
+        if (firstOpt) {
+          return firstOpt;
+        }
         return 'Pilih Opsi';
       }
 
@@ -1012,7 +1008,7 @@
       }
 
       function getOptionInitials(title, val) {
-        if (val === '__new__') return '+';
+        if (val === '__new__' || val === '__custom__') return '+';
         const clean = (title || '').replace(/^--\s*|\s*--$/g, '').trim();
         const words = clean.split(/\s+/).filter(Boolean);
         if (words.length >= 2) {
@@ -1105,7 +1101,7 @@
             count++;
 
             const isSelected = opt.value === sel.value;
-            const isNewAction = opt.value === '__new__';
+            const isNewAction = opt.value === '__new__' || opt.value === '__custom__';
             const parsed = parseOptionDisplay(rawText);
             const initials = getOptionInitials(parsed.title, opt.value);
 
@@ -1141,7 +1137,7 @@
               const prev = sel.value;
               sel.value = opt.value;
               closePortal();
-              if (prev !== opt.value || opt.value === '__new__') {
+              if (prev !== opt.value || opt.value === '__new__' || opt.value === '__custom__') {
                 sel.dispatchEvent(new Event('change', { bubbles: true }));
               }
             };
@@ -1167,13 +1163,22 @@
         document.body.appendChild(portal);
         activePortal = portal;
 
-        const portalHeight = portal.offsetHeight || 280;
-        const spaceBelow = window.innerHeight - rect.bottom - 12;
-        const spaceAbove = rect.top - 12;
-        if (spaceBelow >= portalHeight || spaceBelow >= spaceAbove) {
-          portal.style.top = Math.min(rect.bottom + 6, window.innerHeight - portalHeight - 12) + 'px';
+        const margin = 12;
+        const gap = 6;
+        const spaceBelow = window.innerHeight - rect.bottom - margin - gap;
+        const spaceAbove = rect.top - margin - gap;
+        const openBelow = spaceBelow >= 190 || spaceBelow >= spaceAbove;
+        const availableSpace = Math.max(150, openBelow ? spaceBelow : spaceAbove);
+
+        const chromeHeight = header.offsetHeight + (searchInput ? 44 : 0) + 34;
+        const maxListHeight = Math.max(96, Math.min(224, availableSpace - chromeHeight));
+        list.style.maxHeight = maxListHeight + 'px';
+
+        const portalHeight = portal.offsetHeight || 240;
+        if (openBelow) {
+          portal.style.top = Math.min(rect.bottom + gap, window.innerHeight - portalHeight - margin) + 'px';
         } else {
-          portal.style.top = Math.max(12, rect.top - portalHeight - 6) + 'px';
+          portal.style.top = Math.max(margin, rect.top - portalHeight - gap) + 'px';
         }
 
         if (searchInput) {
