@@ -10,6 +10,14 @@ class Product extends Model
 {
     use HasFactory;
 
+    /** @var array<string, \Illuminate\Database\Eloquent\Collection<int, Promo>> */
+    protected static array $activePromosCache = [];
+
+    public static function clearActivePromosCache(): void
+    {
+        static::$activePromosCache = [];
+    }
+
     protected $fillable = [
         'category_id',
         'name',
@@ -67,28 +75,10 @@ class Product extends Model
     public function getActivePromoAttribute(): ?Promo
     {
         $today = now()->startOfDay()->format('Y-m-d');
+        $cacheKey = spl_object_id(app()) . '|' . $today;
 
-        // 1. Cek promo langsung pada produk ini
-        $promo = Promo::where('is_active', true)
-            ->where('product_id', $this->id)
-            ->where(function ($q) use ($today) {
-                $q->whereNull('start_date')->orWhereDate('start_date', '<=', $today);
-            })
-            ->where(function ($q) use ($today) {
-                $q->whereNull('end_date')->orWhereDate('end_date', '>=', $today);
-            })
-            ->latest()
-            ->first();
-
-        if ($promo) {
-            return $promo;
-        }
-
-        // 2. Cek promo pada kategori produk ini
-        if ($this->category_id) {
-            $catPromo = Promo::where('is_active', true)
-                ->where('category_id', $this->category_id)
-                ->whereNull('product_id')
+        if (!isset(static::$activePromosCache[$cacheKey])) {
+            static::$activePromosCache[$cacheKey] = Promo::where('is_active', true)
                 ->where(function ($q) use ($today) {
                     $q->whereNull('start_date')->orWhereDate('start_date', '<=', $today);
                 })
@@ -96,25 +86,31 @@ class Product extends Model
                     $q->whereNull('end_date')->orWhereDate('end_date', '>=', $today);
                 })
                 ->latest()
-                ->first();
+                ->get();
+        }
 
+        $promos = static::$activePromosCache[$cacheKey];
+
+        // 1. Cek promo langsung pada produk ini
+        $promo = $promos->firstWhere('product_id', $this->id);
+        if ($promo) {
+            return $promo;
+        }
+
+        // 2. Cek promo pada kategori produk ini
+        if ($this->category_id) {
+            $catPromo = $promos->first(
+                fn (Promo $p) => $p->category_id == $this->category_id && $p->product_id === null
+            );
             if ($catPromo) {
                 return $catPromo;
             }
         }
 
         // 3. Cek promo global (seluruh toko)
-        return Promo::where('is_active', true)
-            ->whereNull('category_id')
-            ->whereNull('product_id')
-            ->where(function ($q) use ($today) {
-                $q->whereNull('start_date')->orWhereDate('start_date', '<=', $today);
-            })
-            ->where(function ($q) use ($today) {
-                $q->whereNull('end_date')->orWhereDate('end_date', '>=', $today);
-            })
-            ->latest()
-            ->first();
+        return $promos->first(
+            fn (Promo $p) => $p->category_id === null && $p->product_id === null
+        );
     }
 
     public function getFinalPriceAttribute(): int

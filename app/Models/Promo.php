@@ -10,6 +10,12 @@ class Promo extends Model
 {
     use HasFactory;
 
+    protected static function booted(): void
+    {
+        static::saved(fn () => Product::clearActivePromosCache());
+        static::deleted(fn () => Product::clearActivePromosCache());
+    }
+
     protected $fillable = [
         'code',
         'title',
