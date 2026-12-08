@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Models\Announcement;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
@@ -22,6 +23,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        if ($this->app->environment('production')) {
+            URL::forceScheme('https');
+        }
+
         // Bagikan data pengumuman toko aktif dan status libur ke seluruh tampilan publik
         View::composer(['layouts.app', 'public.*'], function ($view) {
             $activeAnnouncements = collect();
